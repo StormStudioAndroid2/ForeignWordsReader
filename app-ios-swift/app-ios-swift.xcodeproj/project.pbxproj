@@ -28,13 +28,19 @@
 		A10000132F42000100000013 /* IosReadiumServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F42000100000003 /* IosReadiumServices.swift */; };
 		A10000142F42000100000014 /* IosReaderPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F42000100000004 /* IosReaderPersistence.swift */; };
 		A10000152F42000100000015 /* IosEpubReaderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000052F42000100000005 /* IosEpubReaderViewController.swift */; };
+		A50000112F46000100000011 /* IosBookPagination.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50000012F46000100000001 /* IosBookPagination.swift */; };
 		A10000162F42000100000016 /* IosReaderRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062F42000100000006 /* IosReaderRuntime.swift */; };
 		A10000172F42000100000017 /* IosBookLibraryGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000072F42000100000007 /* IosBookLibraryGateway.swift */; };
 		A10000182F42000100000018 /* IosReaderSearchGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000082F42000100000008 /* IosReaderSearchGateway.swift */; };
 		A10000192F42000100000019 /* IosReaderWordsGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000092F42000100000009 /* IosReaderWordsGateway.swift */; };
 		A20000112F43000100000011 /* english-ewt.udpipe in Resources */ = {isa = PBXBuildFile; fileRef = A20000012F43000100000001 /* english-ewt.udpipe */; };
 		A30000112F44000100000011 /* global-frequency.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = A30000012F44000100000001 /* global-frequency.sqlite */; };
+		A40000112F45000100000011 /* LibrarySmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A40000012F45000100000001 /* LibrarySmokeTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A40000122F45000100000012 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 7555FF73242A565900829871 /* Project object */; proxyType = 1; remoteGlobalIDString = 7555FF7A242A565900829871; remoteInfo = "app-ios-swift"; };
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		7555FFB4242A642300829871 /* Embed Frameworks */ = {
@@ -70,12 +76,15 @@
 		A10000032F42000100000003 /* IosReadiumServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReadiumServices.swift; sourceTree = "<group>"; };
 		A10000042F42000100000004 /* IosReaderPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderPersistence.swift; sourceTree = "<group>"; };
 		A10000052F42000100000005 /* IosEpubReaderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosEpubReaderViewController.swift; sourceTree = "<group>"; };
+		A50000012F46000100000001 /* IosBookPagination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosBookPagination.swift; sourceTree = "<group>"; };
 		A10000062F42000100000006 /* IosReaderRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderRuntime.swift; sourceTree = "<group>"; };
 		A10000072F42000100000007 /* IosBookLibraryGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosBookLibraryGateway.swift; sourceTree = "<group>"; };
 		A10000082F42000100000008 /* IosReaderSearchGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderSearchGateway.swift; sourceTree = "<group>"; };
 		A10000092F42000100000009 /* IosReaderWordsGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderWordsGateway.swift; sourceTree = "<group>"; };
 		A20000012F43000100000001 /* english-ewt.udpipe */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/udpipe/english-ewt.udpipe; sourceTree = "<group>"; };
 		A30000012F44000100000001 /* global-frequency.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/frequency/global-frequency.sqlite; sourceTree = "<group>"; };
+		A40000012F45000100000001 /* LibrarySmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySmokeTests.swift; sourceTree = "<group>"; };
+		A40000022F45000100000002 /* app-ios-swiftUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "app-ios-swiftUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				7555FF7D242A565900829871 /* app-ios-swift */,
+				A40000032F45000100000003 /* app-ios-swiftUITests */,
 				7555FF7C242A565900829871 /* Products */,
 				7555FFB0242A642200829871 /* Frameworks */,
 			);
@@ -113,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				7555FF7B242A565900829871 /* app-ios-swift.app */,
+				A40000022F45000100000002 /* app-ios-swiftUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -136,6 +147,14 @@
 			path = "app-ios-swift";
 			sourceTree = "<group>";
 		};
+		A40000032F45000100000003 /* app-ios-swiftUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A40000012F45000100000001 /* LibrarySmokeTests.swift */,
+			);
+			path = "app-ios-swiftUITests";
+			sourceTree = "<group>";
+		};
 		7555FFB0242A642200829871 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -151,6 +170,7 @@
 				A10000022F42000100000002 /* IosReaderState.swift */,
 				A10000062F42000100000006 /* IosReaderRuntime.swift */,
 				A10000052F42000100000005 /* IosEpubReaderViewController.swift */,
+				A50000012F46000100000001 /* IosBookPagination.swift */,
 				A10000042F42000100000004 /* IosReaderPersistence.swift */,
 				A10000032F42000100000003 /* IosReadiumServices.swift */,
 				A10000072F42000100000007 /* IosBookLibraryGateway.swift */,
@@ -199,6 +219,22 @@
 			productReference = 7555FF7B242A565900829871 /* app-ios-swift.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A40000042F45000100000004 /* app-ios-swiftUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A40000092F45000100000009 /* Build configuration list for PBXNativeTarget "app-ios-swiftUITests" */;
+			buildPhases = (
+				A40000052F45000100000005 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A40000062F45000100000006 /* PBXTargetDependency */,
+			);
+			name = "app-ios-swiftUITests";
+			productName = "app-ios-swiftUITests";
+			productReference = A40000022F45000100000002 /* app-ios-swiftUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -211,6 +247,10 @@
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
 						CreatedOnToolsVersion = 11.3.1;
+					};
+					A40000042F45000100000004 = {
+						CreatedOnToolsVersion = 16.3;
+						TestTargetID = 7555FF7A242A565900829871;
 					};
 				};
 			};
@@ -231,6 +271,7 @@
 			projectRoot = "";
 			targets = (
 				7555FF7A242A565900829871 /* app-ios-swift */,
+				A40000042F45000100000004 /* app-ios-swiftUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -284,6 +325,7 @@
 				A10000132F42000100000013 /* IosReadiumServices.swift in Sources */,
 				A10000142F42000100000014 /* IosReaderPersistence.swift in Sources */,
 				A10000152F42000100000015 /* IosEpubReaderViewController.swift in Sources */,
+				A50000112F46000100000011 /* IosBookPagination.swift in Sources */,
 				A10000162F42000100000016 /* IosReaderRuntime.swift in Sources */,
 				A10000172F42000100000017 /* IosBookLibraryGateway.swift in Sources */,
 				A10000182F42000100000018 /* IosReaderSearchGateway.swift in Sources */,
@@ -297,7 +339,19 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A40000052F45000100000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A40000112F45000100000011 /* LibrarySmokeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A40000062F45000100000006 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 7555FF7A242A565900829871 /* app-ios-swift */; targetProxy = A40000122F45000100000012 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7555FFA3242A565B00829871 /* Debug */ = {
@@ -474,6 +528,34 @@
 			};
 			name = Release;
 		};
+		A40000072F45000100000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "orgIdentifier.app-ios-swiftUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "app-ios-swift";
+			};
+			name = Debug;
+		};
+		A40000082F45000100000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "orgIdentifier.app-ios-swiftUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "app-ios-swift";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -491,6 +573,15 @@
 			buildConfigurations = (
 				7555FFA6242A565B00829871 /* Debug */,
 				7555FFA7242A565B00829871 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A40000092F45000100000009 /* Build configuration list for PBXNativeTarget "app-ios-swiftUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A40000072F45000100000007 /* Debug */,
+				A40000082F45000100000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

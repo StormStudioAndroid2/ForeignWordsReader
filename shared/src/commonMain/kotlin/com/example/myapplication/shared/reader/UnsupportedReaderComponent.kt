@@ -42,6 +42,5 @@ class UnsupportedReaderComponent(
     override fun onLocatorChanged(
         locatorJson: String,
         readingProgress: Double,
-        currentPage: Int,
     ) = Unit
 }

@@ -150,6 +150,9 @@ Current `shared/src/commonTest` coverage is strongest around preprocessing:
 - `BookIndexBuilderTest`;
 - `LemmaCandidateFilterTest`.
 
+`BookPageMapTest` verifies whole-book numbering across reflowable resources.
+Both platform UI suites exercise repeated turns in the real Readium navigator.
+
 Root, library component, search component, store, and migration tests are
 documented as expected contracts in the domain docs, but they are not all
 present yet. When changing those areas, add tests only where they protect the
@@ -204,8 +207,8 @@ Use this matrix after selecting the owning domain.
 | Book preprocessing | `./gradlew :shared:test` | Existing processor, pipeline, parser, index builder, and filter tests | Native or platform smoke only when provider/model/runtime behavior changes |
 | Database/storage | `./gradlew :shared:test` | Store and migration tests expected for schema/store changes | Platform asset-copy checks when install paths or bundled DB versions change |
 | Native UDPipe runtime | `./gradlew :shared:buildUdpipeIos`; `./gradlew :shared:linkIosSimulatorArm64`; Android native build through `./gradlew :app-android:assembleDebug` | Common tests do not prove native runtime behavior | Smoke on affected platform when ABI, model install, provider lifecycle, or output semantics changes |
-| Android product app | `./gradlew :app-android:assembleDebug` | Android unit or instrumentation tests only when useful for changed platform behavior | Use Android device runbook after Android runtime/UI changes |
-| iOS Swift product app | Use the documented `xcodebuild` simulator runbook | No Swift test suite is assumed unless added later | Use simulator runbook after iOS runtime/UI changes |
+| Android product app | `./gradlew :app-android:assembleDebug` | `ReaderPaginationTest` turns pages in a temporary EPUB without uninstall cleanup | Use Android device runbook after Android runtime/UI changes |
+| iOS Swift product app | Documented `xcodebuild` simulator build; `xcodebuild test` for UI smoke | `ReaderPaginationTests` turns pages in a restored book | Use simulator runbook after iOS runtime/UI changes |
 | Global frequency DB | `python3 -m unittest scripts/test_generate_wordfreq_db.py` | Builder tests cover generation rules; use small generation smoke for output checks | Platform asset-copy checks when a new DB asset is bundled |
 
 For global-frequency output smoke, use:

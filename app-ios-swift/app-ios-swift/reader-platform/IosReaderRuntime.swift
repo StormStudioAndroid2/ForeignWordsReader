@@ -113,6 +113,9 @@ final class IosReaderRuntime {
                     initialLocation: restoredLocator,
                     onLocatorChanged: { [weak self] locator in
                         self?.saveLocator(locator)
+                    },
+                    onPaginationChanged: { [weak self] currentPage, totalPages in
+                        self?.savePagination(currentPage: currentPage, totalPages: totalPages)
                     }
                 )
             }
@@ -124,7 +127,6 @@ final class IosReaderRuntime {
                 status: .ready,
                 reader: reader,
                 readingProgress: restoredLocator?.readingProgress ?? 0,
-                currentPage: Int32(restoredLocator?.locations.position ?? 0),
                 title: publication.metadata.title
             )
         } catch is CancellationError {
@@ -141,7 +143,6 @@ final class IosReaderRuntime {
         guard !isClosed else { return }
 
         let readingProgress = locator.readingProgress
-        let currentPage = Int32(locator.locations.position ?? 0)
 
         if let locatorJson = locator.jsonString {
             pendingLocator = PendingReaderLocator(
@@ -156,7 +157,21 @@ final class IosReaderRuntime {
             status: model.value.status,
             errorMessage: model.value.errorMessage,
             readingProgress: readingProgress,
+            currentPage: model.value.currentPage,
+            totalPages: model.value.totalPages,
+            title: model.value.title
+        )
+    }
+
+    private func savePagination(currentPage: Int32, totalPages: Int32) {
+        guard !isClosed else { return }
+        model.value = ReaderComponentModel(
+            uriString: model.value.uriString,
+            status: model.value.status,
+            errorMessage: model.value.errorMessage,
+            readingProgress: model.value.readingProgress,
             currentPage: currentPage,
+            totalPages: totalPages,
             title: model.value.title
         )
     }
@@ -182,6 +197,7 @@ final class IosReaderRuntime {
         reader: IosEpubReaderViewController? = nil,
         readingProgress: Double = 0,
         currentPage: Int32 = 0,
+        totalPages: Int32 = 0,
         title: String? = nil
     ) {
         guard !isClosed else { return }
@@ -192,6 +208,7 @@ final class IosReaderRuntime {
             errorMessage: message,
             readingProgress: readingProgress,
             currentPage: currentPage,
+            totalPages: totalPages,
             title: title ?? ""
         )
 

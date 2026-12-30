@@ -35,12 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 
 @Composable
 fun BoxScope.ReaderChromeOverlay(
     visible: Boolean,
     progress: Float,
+    currentPage: Int,
+    totalPages: Int,
     onProgressSeeked: (Float) -> Unit,
     onSearchClicked: () -> Unit,
     onWordsClicked: () -> Unit,
@@ -65,6 +66,8 @@ fun BoxScope.ReaderChromeOverlay(
     ) {
         ReaderBottomStripe(
             progress = progress,
+            currentPage = currentPage,
+            totalPages = totalPages,
             onProgressSeeked = onProgressSeeked,
         )
     }
@@ -155,10 +158,17 @@ private fun ReaderTopStripe(
 @Composable
 private fun ReaderBottomStripe(
     progress: Float,
+    currentPage: Int,
+    totalPages: Int,
     onProgressSeeked: (Float) -> Unit,
 ) {
     var sliderProgress by remember { mutableStateOf(progress.coerceIn(0f, 1f)) }
     var isDragging by remember { mutableStateOf(false) }
+    val pageLabel = when {
+        currentPage <= 0 -> "…"
+        totalPages <= 0 -> "$currentPage/…"
+        else -> "$currentPage/$totalPages"
+    }
 
     LaunchedEffect(progress) {
         if (!isDragging) {
@@ -178,7 +188,7 @@ private fun ReaderBottomStripe(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "${(sliderProgress * 100).roundToInt()}%",
+                text = pageLabel,
                 style = MaterialTheme.typography.body2,
             )
             Slider(

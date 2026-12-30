@@ -69,6 +69,8 @@ struct ReaderView: View {
                 ReaderChromeOverlay(
                     visible: overlayVisible && !searchModel.isVisible && !wordsModel.isVisible,
                     progress: model.readingProgress,
+                    currentPage: Int(model.currentPage),
+                    totalPages: Int(model.totalPages),
                     onSearchClicked: {
                         component.search.onOpenRequested()
                     },
@@ -95,6 +97,8 @@ struct ReaderView: View {
 private struct ReaderChromeOverlay: View {
     let visible: Bool
     let progress: Double
+    let currentPage: Int
+    let totalPages: Int
     let onSearchClicked: () -> Void
     let onWordsClicked: () -> Void
     let onProgressSeeked: (Double) -> Void
@@ -110,6 +114,8 @@ private struct ReaderChromeOverlay: View {
                     Spacer()
                     ReaderBottomStripe(
                         progress: progress,
+                        currentPage: currentPage,
+                        totalPages: totalPages,
                         onProgressSeeked: onProgressSeeked
                     )
                 }
@@ -189,16 +195,24 @@ private struct ReaderChromeAction: View {
 
 private struct ReaderBottomStripe: View {
     let progress: Double
+    let currentPage: Int
+    let totalPages: Int
     let onProgressSeeked: (Double) -> Void
     @State
     private var sliderProgress = 0.0
     @State
     private var isDragging = false
 
+    private var pageLabel: String {
+        guard currentPage > 0 else { return "…" }
+        return "\(currentPage)/\(totalPages > 0 ? String(totalPages) : "…")"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(Int((sliderProgress * 100).rounded()))%")
+            Text(pageLabel)
                 .font(.subheadline)
+                .accessibilityIdentifier("reader.pageCount")
             Slider(
                 value: Binding(
                     get: { sliderProgress },
@@ -271,6 +285,14 @@ private struct EpubNavigatorContainer: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: IosEpubReaderViewController, context: Context) {
         uiViewController.onCenterTap = onCenterTap
+    }
+
+    static func dismantleUIViewController(
+        _ uiViewController: IosEpubReaderViewController,
+        coordinator: Void
+    ) {
+        uiViewController.onCenterTap = {}
+        uiViewController.stopPagination()
     }
 }
 

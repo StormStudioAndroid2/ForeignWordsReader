@@ -9,6 +9,7 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
     private let publication: Publication
     private let navigator: EPUBNavigatorViewController
     private let onLocatorChanged: (Locator) -> Void
+    private let pagination: IosBookPagination
     private var currentReadingProgress: Double
     private var directionalNavigationAdapter: DirectionalNavigationAdapter?
 
@@ -20,17 +21,24 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
     init(
         publication: Publication,
         initialLocation: Locator?,
-        onLocatorChanged: @escaping (Locator) -> Void
+        onLocatorChanged: @escaping (Locator) -> Void,
+        onPaginationChanged: @escaping (Int32, Int32) -> Void
     ) throws {
         self.publication = publication
+        let configuration = EPUBNavigatorViewController.Configuration(
+            preferences: EPUBPreferences(scroll: false)
+        )
         self.navigator = try EPUBNavigatorViewController(
             publication: publication,
             initialLocation: initialLocation,
-            config: EPUBNavigatorViewController.Configuration(
-                preferences: EPUBPreferences(scroll: false)
-            )
+            config: configuration
         )
         self.onLocatorChanged = onLocatorChanged
+        self.pagination = IosBookPagination(
+            reader: navigator,
+            configuration: configuration,
+            onChange: onPaginationChanged
+        )
         self.currentReadingProgress = initialLocation?.readingProgress ?? 0
 
         super.init(nibName: nil, bundle: nil)
@@ -68,6 +76,39 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
             navigator.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         navigator.didMove(toParent: self)
+
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(stopPagination),
+            name: UIApplication.didEnterBackgroundNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(resumePagination),
+            name: UIApplication.didBecomeActiveNotification, object: nil
+        )
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        resumePagination()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        pagination.updateLayout(in: self)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        stopPagination()
+    }
+
+    @objc private func resumePagination() {
+        guard viewIfLoaded?.window != nil else { return }
+        pagination.start(in: self)
+    }
+
+    @objc func stopPagination() {
+        pagination.stop()
     }
 
     func goForward() async {
@@ -120,6 +161,13 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
     func navigator(_ navigator: Navigator, locationDidChange locator: Locator) {
         currentReadingProgress = locator.readingProgress
         onLocatorChanged(locator)
+    }
+
+    func navigator(
+        _ navigator: EPUBNavigatorViewController,
+        viewportDidChange viewport: EPUBNavigatorViewController.Viewport?
+    ) {
+        pagination.visibleViewportChanged(viewport)
     }
 
     func navigatorContentInset(_ navigator: VisualNavigator) -> UIEdgeInsets? {

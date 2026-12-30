@@ -13,6 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.myapplication.android"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -56,4 +57,7 @@ dependencies {
     implementation(compose.material)
     implementation(libs.compose.material.iconsCore)
     coreLibraryDesugaring(libs.android.tools.desugarJdkLibs)
+    androidTestImplementation(libs.androidx.test.extJunit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.uiautomator)
 }

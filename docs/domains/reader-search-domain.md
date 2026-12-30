@@ -33,6 +33,7 @@ is available.
 The main source files are:
 
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/ReaderComponent.kt`
+- `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/BookPageMap.kt`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/SearchComponent.kt`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/DefaultSearchComponent.kt`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/ReaderSearchGateway.kt`
@@ -76,8 +77,8 @@ It exposes:
 - `onBackClicked()`: asks the root-provided callback to close the reader;
 - `onPreviousClicked()`: asks the platform reader runtime to move backward;
 - `onNextClicked()`: asks the platform reader runtime to move forward;
-- `onLocatorChanged(locatorJson, readingProgress, currentPage)`: accepts
-  platform-originated locator and progress updates.
+- `onLocatorChanged(locatorJson, readingProgress)`: accepts platform-originated
+  locator and book-progress updates.
 
 `ReaderComponent.Model` contains:
 
@@ -85,8 +86,19 @@ It exposes:
 - `status`: `Loading`, `Ready`, or `Error`;
 - `errorMessage`: the user-visible reader error, if any;
 - `readingProgress`: the current book progress as reported by platform code;
-- `currentPage`: the current page index or platform page estimate;
+- `currentPage` is the one-based screen number in the whole book. Zero means
+  that the current resource or its offset is still unknown.
+- `totalPages` is the number of screens in the book at this layout. Zero means
+  that at least one resource has not been measured.
 - `title`: the current book title shown by reader UI.
+
+Android and iOS display `currentPage/totalPages` above the book-progress slider.
+An ellipsis replaces unknown numbers. For reflowable EPUB, `BookPageMap` adds
+the screen counts of preceding reading-order resources to the visible local
+page. A contiguous measured prefix allows the current number to appear while
+later resources are loading. Platform code owns layout measurement and discards
+the map on layout changes. Only the visible navigator supplies the saved locator
+and slider progression. See the [pagination design](../epub-book-screen-pages.md).
 
 The shared reader contract describes what the app needs from a reader. Platform
 implementations decide how Readium opens publications, how navigation works, how
@@ -413,7 +425,7 @@ Use `docs/agent-harness.md` for the full verification matrix.
 For shared reader/search component changes, the default command is:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 `DefaultSearchComponentTest` is the expected coverage home for search state,
@@ -424,6 +436,11 @@ shared state or gateway contracts.
 `DefaultWordsComponentTest` covers words overlay open/dismiss behavior,
 loaded/empty/error states, `BookLemmaCount` to `ReaderWordItem` mapping, surface
 word fallback, and preservation of store ordering.
+
+`BookPageMapTest` covers turns across resource boundaries, restored locations
+with missing offsets, corrected measurements, and invalid input. Native reader
+tests must check repeated turns with a stable total and preserve the reading
+location while the measuring navigator runs.
 
 Run Android and iOS runbooks when a change touches reader runtime integration,
 Readium navigation/search/highlighting, overlay rendering branches, or platform

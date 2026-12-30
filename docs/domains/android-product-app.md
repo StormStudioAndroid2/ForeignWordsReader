@@ -87,6 +87,8 @@ It owns:
 - creating `DefaultRootComponent` with `defaultComponentContext()`;
 - providing `DefaultAndroidReaderComponent` through `ReaderComponentFactory`;
 - passing `lastReadableEpubUriString(this)` as the startup reader restore value;
+- honoring `EXTRA_UI_TEST_SHOW_LIBRARY` only in debuggable builds so the
+  instrumentation smoke test can start at the library without deleting data;
 - installing the Compose content tree with `AndroidRootContent`;
 - passing a debug batch processor only when `ApplicationInfo.FLAG_DEBUGGABLE`
   is set;
@@ -278,7 +280,8 @@ Android controls include:
 - words;
 - disabled contents placeholder;
 - disabled settings placeholder;
-- progress label and slider.
+- whole-book screen count (`currentPage/totalPages`) and book-progress
+  slider.
 
 Search state and result actions belong to the shared search component. The
 words modal state belongs to the shared words component. The Android overlay
@@ -347,8 +350,10 @@ It owns:
 - attaching a `DirectionalNavigationAdapter`;
 - toggling Android reader chrome on center taps;
 - collecting `currentLocator` from the navigator;
-- forwarding locator JSON, reading progress, and page position to the shared
-  reader component;
+- forwarding locator JSON and book progress to the shared reader component;
+- hosting a second, non-interactive container of the same size for
+  `AndroidBookPagination`, which measures reflowable resources in reading order
+  and combines the counts with the visible pagination listener in `BookPageMap`;
 - seeking to a progression when the Android progress slider emits a request;
 - removing the navigator fragment when the composition is disposed and the
   FragmentManager state is not saved.
@@ -534,11 +539,19 @@ asset/model installation, or lifecycle cleanup.
 Shared component behavior belongs to the shared domain tests, usually:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 Run Android unit or instrumentation tests only when they protect Android
 adaptation behavior that cannot be covered by shared tests.
+
+The emulator suite includes `ReaderPaginationTest`.
+It renders a temporary EPUB with 12, 1, and 18 screens in three
+resources, visiting every screen from the first to the last and back.
+Run it with `AndroidJUnitRunner` using `adb -s` on the selected emulator.
+Do not use `connectedDebugAndroidTest` on an emulator whose app data
+must be preserved: its cleanup can uninstall the app. Launch success by itself
+is not a test pass.
 
 ## Coverage expectations
 

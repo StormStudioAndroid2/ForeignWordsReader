@@ -28,6 +28,7 @@ final class DefaultIosReaderComponent: ReaderComponent {
             errorMessage: nil,
             readingProgress: 0,
             currentPage: 0,
+            totalPages: 0,
             title: ""
         )
         self.mutableModel = mutableValue(initialModel)
@@ -66,14 +67,15 @@ final class DefaultIosReaderComponent: ReaderComponent {
         runtime.goForward()
     }
 
-    func onLocatorChanged(locatorJson: String, readingProgress: Double, currentPage: Int32) {
+    func onLocatorChanged(locatorJson: String, readingProgress: Double) {
         IosReaderPersistence.saveLocator(locatorJson, uriString: uriString)
         mutableModel.value = ReaderComponentModel(
             uriString: mutableModel.value.uriString,
             status: mutableModel.value.status,
             errorMessage: mutableModel.value.errorMessage,
             readingProgress: readingProgress,
-            currentPage: currentPage,
+            currentPage: mutableModel.value.currentPage,
+            totalPages: mutableModel.value.totalPages,
             title: mutableModel.value.title
         )
     }

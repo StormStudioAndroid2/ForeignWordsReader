@@ -276,7 +276,8 @@ include:
 - words;
 - disabled contents placeholder;
 - disabled settings placeholder;
-- progress label and slider.
+- whole-book screen count (`currentPage/totalPages`) and book-progress
+  slider.
 
 Search state and result actions belong to the shared search component. The iOS
 words modal state belongs to the shared words component. The iOS overlay only
@@ -318,6 +319,9 @@ It owns:
 - setting paginated EPUB preferences with `scroll: false`;
 - binding `DirectionalNavigationAdapter`;
 - forwarding location changes to the iOS runtime;
+- sending viewport changes to `IosBookPagination`, which combines the visible
+  screen with counts from a second navigator sized like the reader. It measures
+  reflowable resources in order and releases its navigator when done or stopped.
 - implementing previous and next page navigation;
 - seeking to progress;
 - toggling reader chrome on center taps;
@@ -473,11 +477,16 @@ xcodebuild -project app-ios-swift/app-ios-swift.xcodeproj -scheme app-ios-swift 
 Shared component behavior belongs to the shared domain tests, usually:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
-No Swift test suite is assumed unless one is added later. Use simulator smoke
-verification for iOS runtime behavior that depends on Readium, UIKit, or
+The `app-ios-swiftUITests` target provides `ReaderPaginationTests`. The reader test uses a restored book with at least
+five screens and left-to-right reading order. It checks up to 40 consecutive
+turns and the full return trip. A missing or short book skips this test. Run it with
+`xcodebuild test` on a selected simulator and a fresh `-resultBundlePath`.
+Inspect the `.xcresult` for the actual test result;
+launch success by itself is not a test pass. Continue using simulator smoke
+verification for runtime behavior that depends on Readium, UIKit, or
 security-scoped file access.
 
 ## Coverage expectations

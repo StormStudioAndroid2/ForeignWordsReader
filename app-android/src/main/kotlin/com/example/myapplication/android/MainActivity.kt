@@ -34,6 +34,11 @@ import org.readium.r2.navigator.epub.EpubNavigatorFragment
 
 class MainActivity : FragmentActivity() {
 
+    companion object {
+        const val EXTRA_UI_TEST_SHOW_LIBRARY =
+            "com.example.myapplication.android.UI_TEST_SHOW_LIBRARY"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (savedInstanceState != null) {
             supportFragmentManager.fragmentFactory =
@@ -56,7 +61,9 @@ class MainActivity : FragmentActivity() {
                 )
             },
             bookLibraryGateway = bookLibraryGateway,
-            initialReaderUriString = lastReadableEpubUriString(this),
+            initialReaderUriString = lastReadableEpubUriString(this).takeUnless {
+                application.isDebuggable() && intent.getBooleanExtra(EXTRA_UI_TEST_SHOW_LIBRARY, false)
+            },
         )
 
         setContent {
