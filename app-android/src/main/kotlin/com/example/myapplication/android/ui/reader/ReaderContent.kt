@@ -105,9 +105,7 @@ fun AndroidReaderContent(
             if (androidModel is AndroidReaderModel.Ready) {
                 ReaderChromeOverlay(
                     visible = overlayVisible && !effectiveSearchVisible && !effectiveWordsVisible,
-                    progress = model.readingProgress.toFloat(),
-                    currentPage = model.currentPage,
-                    totalPages = model.totalPages,
+                    progress = model.readingProgress,
                     onProgressSeeked = { progress ->
                         seekRequestId += 1
                         seekRequest = seekRequestId to progress

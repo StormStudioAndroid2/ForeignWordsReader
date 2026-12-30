@@ -113,9 +113,6 @@ final class IosReaderRuntime {
                     initialLocation: restoredLocator,
                     onLocatorChanged: { [weak self] locator in
                         self?.saveLocator(locator)
-                    },
-                    onPaginationChanged: { [weak self] currentPage, totalPages in
-                        self?.savePagination(currentPage: currentPage, totalPages: totalPages)
                     }
                 )
             }
@@ -157,21 +154,6 @@ final class IosReaderRuntime {
             status: model.value.status,
             errorMessage: model.value.errorMessage,
             readingProgress: readingProgress,
-            currentPage: model.value.currentPage,
-            totalPages: model.value.totalPages,
-            title: model.value.title
-        )
-    }
-
-    private func savePagination(currentPage: Int32, totalPages: Int32) {
-        guard !isClosed else { return }
-        model.value = ReaderComponentModel(
-            uriString: model.value.uriString,
-            status: model.value.status,
-            errorMessage: model.value.errorMessage,
-            readingProgress: model.value.readingProgress,
-            currentPage: currentPage,
-            totalPages: totalPages,
             title: model.value.title
         )
     }
@@ -196,8 +178,6 @@ final class IosReaderRuntime {
         message: String? = nil,
         reader: IosEpubReaderViewController? = nil,
         readingProgress: Double = 0,
-        currentPage: Int32 = 0,
-        totalPages: Int32 = 0,
         title: String? = nil
     ) {
         guard !isClosed else { return }
@@ -207,8 +187,6 @@ final class IosReaderRuntime {
             status: status,
             errorMessage: message,
             readingProgress: readingProgress,
-            currentPage: currentPage,
-            totalPages: totalPages,
             title: title ?? ""
         )
 

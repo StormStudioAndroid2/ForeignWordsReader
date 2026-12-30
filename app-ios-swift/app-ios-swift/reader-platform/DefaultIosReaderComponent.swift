@@ -27,8 +27,6 @@ final class DefaultIosReaderComponent: ReaderComponent {
             status: ReaderComponentStatus.loading,
             errorMessage: nil,
             readingProgress: 0,
-            currentPage: 0,
-            totalPages: 0,
             title: ""
         )
         self.mutableModel = mutableValue(initialModel)
@@ -74,8 +72,6 @@ final class DefaultIosReaderComponent: ReaderComponent {
             status: mutableModel.value.status,
             errorMessage: mutableModel.value.errorMessage,
             readingProgress: readingProgress,
-            currentPage: mutableModel.value.currentPage,
-            totalPages: mutableModel.value.totalPages,
             title: mutableModel.value.title
         )
     }

@@ -1,0 +1,2 @@
+-- Development builds of version 5 stored derived screen counts here.
+DROP TABLE IF EXISTS book_page_cache;

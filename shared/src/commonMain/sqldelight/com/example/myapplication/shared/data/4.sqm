@@ -1,0 +1,18 @@
+-- A fresh v4 already has surface forms. Older installs upgraded through
+-- 1.sqm to 3.sqm can still lack them and have a score-first ranking index.
+CREATE TABLE IF NOT EXISTS book_lemma_surface_form (
+  book_id TEXT NOT NULL,
+  language TEXT NOT NULL,
+  lemma TEXT NOT NULL,
+  surface_word TEXT NOT NULL,
+  surface_count INTEGER NOT NULL,
+  PRIMARY KEY (book_id, language, lemma, surface_word),
+  FOREIGN KEY (book_id, language, lemma) REFERENCES book_lemma_total(book_id, language, lemma) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS book_lemma_surface_form_rank
+ON book_lemma_surface_form(book_id, language, lemma, surface_count DESC, surface_word ASC);
+
+DROP INDEX IF EXISTS book_lemma_total_rank;
+CREATE INDEX book_lemma_total_rank
+ON book_lemma_total(book_id, language, total_count DESC, tf_idf_score DESC, lemma ASC);

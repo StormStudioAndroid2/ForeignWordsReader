@@ -33,6 +33,8 @@ The main source files are:
 - `shared/src/commonMain/sqldelight/com/example/myapplication/shared/data/1.sqm`
 - `shared/src/commonMain/sqldelight/com/example/myapplication/shared/data/2.sqm`
 - `shared/src/commonMain/sqldelight/com/example/myapplication/shared/data/3.sqm`
+- `shared/src/commonMain/sqldelight/com/example/myapplication/shared/data/4.sqm`
+- `shared/src/commonMain/sqldelight/com/example/myapplication/shared/data/5.sqm`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/data/BookLibraryStore.kt`
 - `shared/src/androidMain/kotlin/com/example/myapplication/shared/data/AndroidBookLibraryStoreFactory.kt`
 - `shared/src/iosMain/kotlin/com/example/myapplication/shared/data/IosBookLibraryStoreFactory.kt`
@@ -82,9 +84,7 @@ Runtime locations:
 - Android opens it through `AndroidSqliteDriver` with name `book.db`.
 - iOS opens it through `NativeSqliteDriver` with name `book.db`.
 
-Current SQLDelight schema version:
-
-- `4`
+The current SQLDelight schema version is `6`.
 
 The generated schema version is derived from SQLDelight inputs. Do not edit
 generated files to change it.
@@ -144,14 +144,16 @@ Current migration history:
 - `2.sqm`: adds global frequency and TF-IDF score columns to lemma totals.
 - `3.sqm`: adds `pipeline_fingerprint` to processing metadata and freshness
   lookup.
+- `4.sqm` upgrades version 4 to 5. Earlier migrations could leave version 4
+  without the surface-form table found in fresh installs. This step adds the
+  table and its index if missing and rebuilds the lemma ranking index to sort
+  by total count first.
+- `5.sqm` upgrades version 5 to 6. It drops the obsolete `book_page_cache`
+  table if present in a development build. This removes only derived data.
+  Books, processing fingerprints, lemma indexes and existing forms survive
+  both upgrades.
 
-The current pre-production schema also includes lemma surface-form storage and
-UI preview ordering. No `4.sqm` migration is required while the app is not in
-production; existing development installs that predate this schema should
-recreate local `book.db` rather than relying on an installed-user migration.
-
-The current `BookDatabase.sq` schema already includes all migrations above for
-new installs.
+New installs use the complete version 6 schema in `BookDatabase.sq`.
 
 ## App database versioning
 
@@ -160,8 +162,8 @@ new installs.
 Current state:
 
 - source schema: `BookDatabase.sq`;
-- migration files: `1.sqm`, `2.sqm`, `3.sqm`;
-- generated schema version: `4`.
+- migration files: `1.sqm`, `2.sqm`, `3.sqm`, `4.sqm`, `5.sqm`;
+- generated schema version: `6`.
 
 Rules:
 
@@ -324,6 +326,8 @@ by runtime asset recopy when metadata version changes.
 `book.db`:
 
 - is opened as the app writable SQLDelight database;
+- uses `AndroidBookLibraryStoreFactory` and `IosBookLibraryStoreFactory` to
+  create platform drivers with `BookDatabase.Schema`.
 - should stay compatible across app updates through SQLDelight migrations;
 - should not be deleted to solve ordinary schema changes.
 
@@ -410,6 +414,10 @@ user book content.
 - chunk lemma ordering;
 - any new SQL query or store mapping.
 
+`BookDatabaseMigrationTest` in `shared/src/jvmTest` exercises upgrades from
+both version 4 variants and from version 5. It checks that version 6 preserves
+library and analysis data and leaves no obsolete table.
+
 SQLDelight migration tests should cover:
 
 - each new migration from the previous schema version;
@@ -443,7 +451,7 @@ For shared store, query, migration, or storage mapping changes, the default
 shared command is:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 For global-frequency builder changes, run:

@@ -33,7 +33,7 @@ is available.
 The main source files are:
 
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/ReaderComponent.kt`
-- `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/BookPageMap.kt`
+- `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/ReaderProgress.kt`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/SearchComponent.kt`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/DefaultSearchComponent.kt`
 - `shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/ReaderSearchGateway.kt`
@@ -85,24 +85,20 @@ It exposes:
 - `uriString`: the EPUB URI currently opened by the reader;
 - `status`: `Loading`, `Ready`, or `Error`;
 - `errorMessage`: the user-visible reader error, if any;
-- `readingProgress`: the current book progress as reported by platform code;
-- `currentPage` is the one-based screen number in the whole book. Zero means
-  that the current resource or its offset is still unknown.
-- `totalPages` is the number of screens in the book at this layout. Zero means
-  that at least one resource has not been measured.
+- `readingProgress` holds the fraction from 0 to 1 that drives the slider.
 - `title`: the current book title shown by reader UI.
 
-Android and iOS display `currentPage/totalPages` above the book-progress slider.
-An ellipsis replaces unknown numbers. For reflowable EPUB, `BookPageMap` adds
-the screen counts of preceding reading-order resources to the visible local
-page. A contiguous measured prefix allows the current number to appear while
-later resources are loading. Platform code owns layout measurement and discards
-the map on layout changes. Only the visible navigator supplies the saved locator
-and slider progression. See the [pagination design](../epub-book-screen-pages.md).
+Android and iOS derive `readingProgress` from the current Readium locator.
+They use `locations.totalProgression` when available, fall back to
+`locations.progression` within the current resource, and use zero if both
+are absent.
 
-The shared reader contract describes what the app needs from a reader. Platform
-implementations decide how Readium opens publications, how navigation works, how
-progress is calculated, and how locator updates are produced.
+Both platforms call `ReaderProgress.format(Double)` to show the slider value
+as a percentage with a decimal comma and one fractional digit. For example,
+`0.243` appears as `24,3%`. Rounding affects only the label. While the user
+drags the slider, the label previews the selected value. Releasing the slider
+requests a seek to that fraction. Subsequent locator updates supply the
+actual reading position.
 
 ## Search component contract
 
@@ -437,10 +433,10 @@ shared state or gateway contracts.
 loaded/empty/error states, `BookLemmaCount` to `ReaderWordItem` mapping, surface
 word fallback, and preservation of store ordering.
 
-`BookPageMapTest` covers turns across resource boundaries, restored locations
-with missing offsets, corrected measurements, and invalid input. Native reader
-tests must check repeated turns with a stable total and preserve the reading
-location while the measuring navigator runs.
+`ReaderProgressTest` in `commonTest` checks percentage formatting and rounding.
+On Android and iOS, check that the percentage follows Readium navigation,
+previews the slider value during a drag and reflects the resulting location
+after release. Adjacent locations can round to the same percentage.
 
 Run Android and iOS runbooks when a change touches reader runtime integration,
 Readium navigation/search/highlighting, overlay rendering branches, or platform

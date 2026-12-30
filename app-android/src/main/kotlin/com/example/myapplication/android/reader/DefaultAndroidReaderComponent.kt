@@ -96,8 +96,8 @@ internal class DefaultAndroidReaderComponent(
         )
     }
 
-    fun attachNavigator(navigator: EpubNavigatorFragment, measurementContainerId: Int) {
-        runtime.attachNavigator(navigator, measurementContainerId)
+    fun attachNavigator(navigator: EpubNavigatorFragment) {
+        runtime.attachNavigator(navigator)
     }
 
     fun detachNavigator(navigator: EpubNavigatorFragment) {
@@ -141,7 +141,6 @@ internal class DefaultAndroidReaderComponent(
         private var searchIterator: SearchIterator? = null
         private var searchJob: Job? = null
         private var navigator: EpubNavigatorFragment? = null
-        private var pagination: AndroidBookPagination? = null
         private var selectedSearchLocator: Locator? = null
         private var readerVersion = 0
         private val selectionActionModeCallback = ReaderSelectionActionModeCallback(
@@ -183,10 +182,8 @@ internal class DefaultAndroidReaderComponent(
                     }
                 }.onSuccess { ready ->
                     cancelSearchSession()
-                    pagination?.detach()
                     publication?.close()
                     publication = ready.publication
-                    pagination = ready.pagination
                     model.value = ReaderComponent.Model(
                         uriString = uriString,
                         status = ReaderComponent.Status.Ready,
@@ -241,15 +238,9 @@ internal class DefaultAndroidReaderComponent(
                     defaults = EpubDefaults(scroll = false),
                 ),
             )
-            val bookPagination = AndroidBookPagination(openedPublication, navigatorFactory) { page, total ->
-                if (publication === openedPublication) {
-                    model.value = model.value.copy(currentPage = page, totalPages = total)
-                }
-            }
             val fragmentFactory = navigatorFactory.createFragmentFactory(
                 initialLocator = restoredLocator,
                 initialPreferences = EpubPreferences(scroll = false),
-                paginationListener = bookPagination,
                 configuration = EpubNavigatorFragment.Configuration(
                     // The app root already applies system bar insets, so letting Readium add its
                     // own cutout padding causes the paginated viewport to grow after inset updates.
@@ -261,7 +252,6 @@ internal class DefaultAndroidReaderComponent(
             readerVersion += 1
             return ReadyPublication(
                 publication = openedPublication,
-                pagination = bookPagination,
                 readerKey = "$uriString#$readerVersion",
                 fragmentFactory = fragmentFactory,
                 readingProgress = restoredLocator?.readingProgress ?: 0.0,
@@ -288,15 +278,13 @@ internal class DefaultAndroidReaderComponent(
             }.getOrNull()
         }
 
-        fun attachNavigator(navigator: EpubNavigatorFragment, measurementContainerId: Int) {
+        fun attachNavigator(navigator: EpubNavigatorFragment) {
             this.navigator = navigator
-            pagination?.attach(navigator, measurementContainerId)
             renderSelectedSearchLocator()
         }
 
         fun detachNavigator(navigator: EpubNavigatorFragment) {
             if (this.navigator == navigator) {
-                pagination?.detach()
                 this.navigator = null
             }
         }
@@ -391,8 +379,6 @@ internal class DefaultAndroidReaderComponent(
         }
 
         override fun onDestroy() {
-            pagination?.detach()
-            pagination = null
             cancelSearchSession()
             scope.cancel()
             publication?.close()
@@ -506,7 +492,6 @@ internal class DefaultAndroidReaderComponent(
 
     private data class ReadyPublication(
         val publication: Publication,
-        val pagination: AndroidBookPagination,
         val readerKey: String,
         val fragmentFactory: FragmentFactory,
         val readingProgress: Double,
@@ -551,5 +536,5 @@ private fun locatorKey(uriString: String): String = "locator:$uriString"
 private fun String?.normalizedOr(fallback: String): String =
     this?.trim()?.takeIf(String::isNotEmpty) ?: fallback
 
-private val Locator.readingProgress: Double
+internal val Locator.readingProgress: Double
     get() = (locations.totalProgression ?: locations.progression ?: 0.0).coerceIn(0.0, 1.0)

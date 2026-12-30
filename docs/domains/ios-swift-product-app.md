@@ -36,6 +36,7 @@ The main source files are:
 - `app-ios-swift/app-ios-swift/MainView.swift`
 - `app-ios-swift/app-ios-swift/reader-platform/IosBookLibraryGateway.swift`
 - `app-ios-swift/app-ios-swift/reader-platform/DefaultIosReaderComponent.swift`
+- `app-ios-swift/app-ios-swift/reader-platform/ReaderView.swift`
 - `app-ios-swift/app-ios-swift/reader-platform/IosReaderRuntime.swift`
 - `app-ios-swift/app-ios-swift/reader-platform/IosEpubReaderViewController.swift`
 - `app-ios-swift/app-ios-swift/reader-platform/IosReaderSearchGateway.swift`
@@ -276,8 +277,13 @@ include:
 - words;
 - disabled contents placeholder;
 - disabled settings placeholder;
-- whole-book screen count (`currentPage/totalPages`) and book-progress
-  slider.
+- a progress slider with a percentage above it.
+
+`ReaderView` uses the shared `ReaderProgress.format(Double)` for the label,
+for example `24,3%`. The slider follows `ReaderComponent.Model.readingProgress`.
+During a drag, SwiftUI previews the selected value and sends a seek request
+on release.
+See the [reader contract](reader-search-domain.md#reader-component-contract).
 
 Search state and result actions belong to the shared search component. The iOS
 words modal state belongs to the shared words component. The iOS overlay only
@@ -319,9 +325,6 @@ It owns:
 - setting paginated EPUB preferences with `scroll: false`;
 - binding `DirectionalNavigationAdapter`;
 - forwarding location changes to the iOS runtime;
-- sending viewport changes to `IosBookPagination`, which combines the visible
-  screen with counts from a second navigator sized like the reader. It measures
-  reflowable resources in order and releases its navigator when done or stopped.
 - implementing previous and next page navigation;
 - seeking to progress;
 - toggling reader chrome on center taps;
@@ -480,9 +483,10 @@ Shared component behavior belongs to the shared domain tests, usually:
 ./gradlew :shared:jvmTest
 ```
 
-The `app-ios-swiftUITests` target provides `ReaderPaginationTests`. The reader test uses a restored book with at least
-five screens and left-to-right reading order. It checks up to 40 consecutive
-turns and the full return trip. A missing or short book skips this test. Run it with
+The `app-ios-swiftUITests` target provides `ReaderProgressTests`.
+The reader test checks the percentage after turning pages and after relaunching
+the app. It requires a restored EPUB and skips when the app opens the library
+instead. Run the test with
 `xcodebuild test` on a selected simulator and a fresh `-resultBundlePath`.
 Inspect the `.xcresult` for the actual test result;
 launch success by itself is not a test pass. Continue using simulator smoke

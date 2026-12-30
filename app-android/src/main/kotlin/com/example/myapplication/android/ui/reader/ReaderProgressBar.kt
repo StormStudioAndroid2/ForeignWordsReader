@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,13 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.shared.reader.ReaderProgress
 
 @Composable
 fun BoxScope.ReaderChromeOverlay(
     visible: Boolean,
-    progress: Float,
-    currentPage: Int,
-    totalPages: Int,
+    progress: Double,
     onProgressSeeked: (Float) -> Unit,
     onSearchClicked: () -> Unit,
     onWordsClicked: () -> Unit,
@@ -66,8 +66,6 @@ fun BoxScope.ReaderChromeOverlay(
     ) {
         ReaderBottomStripe(
             progress = progress,
-            currentPage = currentPage,
-            totalPages = totalPages,
             onProgressSeeked = onProgressSeeked,
         )
     }
@@ -157,23 +155,15 @@ private fun ReaderTopStripe(
 
 @Composable
 private fun ReaderBottomStripe(
-    progress: Float,
-    currentPage: Int,
-    totalPages: Int,
+    progress: Double,
     onProgressSeeked: (Float) -> Unit,
 ) {
-    var sliderProgress by remember { mutableStateOf(progress.coerceIn(0f, 1f)) }
+    var sliderProgress by remember { mutableDoubleStateOf(progress.coerceIn(0.0, 1.0)) }
     var isDragging by remember { mutableStateOf(false) }
-    val pageLabel = when {
-        currentPage <= 0 -> "…"
-        totalPages <= 0 -> "$currentPage/…"
-        else -> "$currentPage/$totalPages"
-    }
 
+    // Keep the requested value visible until Readium publishes the new location.
     LaunchedEffect(progress) {
-        if (!isDragging) {
-            sliderProgress = progress.coerceIn(0f, 1f)
-        }
+        if (!isDragging) sliderProgress = progress.coerceIn(0.0, 1.0)
     }
 
     Surface(
@@ -188,18 +178,18 @@ private fun ReaderBottomStripe(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = pageLabel,
+                text = ReaderProgress.format(sliderProgress),
                 style = MaterialTheme.typography.body2,
             )
             Slider(
-                value = sliderProgress,
+                value = sliderProgress.toFloat(),
                 onValueChange = { value ->
                     isDragging = true
-                    sliderProgress = value.coerceIn(0f, 1f)
+                    sliderProgress = value.coerceIn(0f, 1f).toDouble()
                 },
                 onValueChangeFinished = {
                     isDragging = false
-                    onProgressSeeked(sliderProgress.coerceIn(0f, 1f))
+                    onProgressSeeked(sliderProgress.toFloat())
                 },
             )
         }

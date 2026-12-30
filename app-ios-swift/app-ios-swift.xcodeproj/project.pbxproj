@@ -28,7 +28,6 @@
 		A10000132F42000100000013 /* IosReadiumServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F42000100000003 /* IosReadiumServices.swift */; };
 		A10000142F42000100000014 /* IosReaderPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F42000100000004 /* IosReaderPersistence.swift */; };
 		A10000152F42000100000015 /* IosEpubReaderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000052F42000100000005 /* IosEpubReaderViewController.swift */; };
-		A50000112F46000100000011 /* IosBookPagination.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50000012F46000100000001 /* IosBookPagination.swift */; };
 		A10000162F42000100000016 /* IosReaderRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062F42000100000006 /* IosReaderRuntime.swift */; };
 		A10000172F42000100000017 /* IosBookLibraryGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000072F42000100000007 /* IosBookLibraryGateway.swift */; };
 		A10000182F42000100000018 /* IosReaderSearchGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000082F42000100000008 /* IosReaderSearchGateway.swift */; };
@@ -76,7 +75,6 @@
 		A10000032F42000100000003 /* IosReadiumServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReadiumServices.swift; sourceTree = "<group>"; };
 		A10000042F42000100000004 /* IosReaderPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderPersistence.swift; sourceTree = "<group>"; };
 		A10000052F42000100000005 /* IosEpubReaderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosEpubReaderViewController.swift; sourceTree = "<group>"; };
-		A50000012F46000100000001 /* IosBookPagination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosBookPagination.swift; sourceTree = "<group>"; };
 		A10000062F42000100000006 /* IosReaderRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderRuntime.swift; sourceTree = "<group>"; };
 		A10000072F42000100000007 /* IosBookLibraryGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosBookLibraryGateway.swift; sourceTree = "<group>"; };
 		A10000082F42000100000008 /* IosReaderSearchGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReaderSearchGateway.swift; sourceTree = "<group>"; };
@@ -170,7 +168,6 @@
 				A10000022F42000100000002 /* IosReaderState.swift */,
 				A10000062F42000100000006 /* IosReaderRuntime.swift */,
 				A10000052F42000100000005 /* IosEpubReaderViewController.swift */,
-				A50000012F46000100000001 /* IosBookPagination.swift */,
 				A10000042F42000100000004 /* IosReaderPersistence.swift */,
 				A10000032F42000100000003 /* IosReadiumServices.swift */,
 				A10000072F42000100000007 /* IosBookLibraryGateway.swift */,
@@ -325,7 +322,6 @@
 				A10000132F42000100000013 /* IosReadiumServices.swift in Sources */,
 				A10000142F42000100000014 /* IosReaderPersistence.swift in Sources */,
 				A10000152F42000100000015 /* IosEpubReaderViewController.swift in Sources */,
-				A50000112F46000100000011 /* IosBookPagination.swift in Sources */,
 				A10000162F42000100000016 /* IosReaderRuntime.swift in Sources */,
 				A10000172F42000100000017 /* IosBookLibraryGateway.swift in Sources */,
 				A10000182F42000100000018 /* IosReaderSearchGateway.swift in Sources */,

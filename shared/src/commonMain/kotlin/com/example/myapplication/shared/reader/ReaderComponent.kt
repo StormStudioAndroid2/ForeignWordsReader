@@ -18,10 +18,6 @@ interface ReaderComponent {
         val status: Status = Status.Loading,
         val errorMessage: String? = null,
         val readingProgress: Double = 0.0,
-        /** One-based screen number in the whole book, or zero until its offset is known. */
-        val currentPage: Int = 0,
-        /** Zero while any reading-order resource is still unmeasured for this layout. */
-        val totalPages: Int = 0,
         val title: String
     )
 

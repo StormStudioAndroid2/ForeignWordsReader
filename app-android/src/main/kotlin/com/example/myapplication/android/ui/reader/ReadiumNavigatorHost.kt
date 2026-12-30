@@ -2,13 +2,11 @@ package com.example.myapplication.android.ui.reader
 
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,14 +16,13 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
 import com.example.myapplication.android.reader.AndroidReaderModel
-import com.example.myapplication.android.reader.MeasurementNavigatorTag
+import com.example.myapplication.android.reader.readingProgress
 import kotlinx.coroutines.delay
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.input.InputListener
 import org.readium.r2.navigator.input.TapEvent
 import org.readium.r2.navigator.util.DirectionalNavigationAdapter
 import org.readium.r2.shared.ExperimentalReadiumApi
-import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.services.locateProgression
 
 private const val NavigatorTag = "readium_epub_navigator"
@@ -39,12 +36,10 @@ fun ReadiumNavigatorHost(
     onCenterTap: () -> Unit,
     seekRequest: Pair<Int, Float>?,
     onSeekRequestHandled: () -> Unit,
-    onNavigatorAttached: (EpubNavigatorFragment, Int) -> Unit,
+    onNavigatorAttached: (EpubNavigatorFragment) -> Unit,
     onNavigatorDetached: (EpubNavigatorFragment) -> Unit,
 ) {
     val context = LocalContext.current
-    val measurementContainerId = remember { View.generateViewId() }
-    val navigatorContainerId = remember { View.generateViewId() }
     val currentOnLocatorChanged by rememberUpdatedState(onLocatorChanged)
     val currentOnCenterTap by rememberUpdatedState(onCenterTap)
     val currentOnSeekRequestHandled by rememberUpdatedState(onSeekRequestHandled)
@@ -61,7 +56,7 @@ fun ReadiumNavigatorHost(
 
     LaunchedEffect(state.readerKey) {
         val navigator = fragmentManager.awaitCurrentNavigator()
-        currentOnNavigatorAttached(navigator, measurementContainerId)
+        currentOnNavigatorAttached(navigator)
         val directionalNavigation = DirectionalNavigationAdapter(
             navigator = navigator,
             animatedTransition = true,
@@ -115,20 +110,12 @@ fun ReadiumNavigatorHost(
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = {
-            FrameLayout(context).apply {
+            FragmentContainerView(context).apply {
+                id = View.generateViewId()
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 )
-                // Readium applies its page padding only when resumed. Keep the
-                // measuring view attached at the exact same size as the reader.
-                addView(FragmentContainerView(context).apply {
-                    id = measurementContainerId
-                    alpha = 0f
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                    descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-                })
-                addView(FragmentContainerView(context).apply { id = navigatorContainerId })
             }
         },
         update = { container ->
@@ -140,7 +127,7 @@ fun ReadiumNavigatorHost(
                 fragmentManager.fragmentFactory = state.fragmentFactory
                 fragmentManager.commit {
                     setReorderingAllowed(true)
-                    replace(navigatorContainerId, EpubNavigatorFragment::class.java, null, NavigatorTag)
+                    replace(container.id, EpubNavigatorFragment::class.java, null, NavigatorTag)
                 }
             }
         },
@@ -161,14 +148,8 @@ fun FragmentManager.removeCurrentNavigator() {
     if (isStateSaved) {
         return
     }
-    val reader = findFragmentByTag(NavigatorTag)
-    val measurement = findFragmentByTag(MeasurementNavigatorTag)
-    if (reader == null && measurement == null) return
+    val fragment = findFragmentByTag(NavigatorTag) ?: return
     commitNow {
-        measurement?.let { remove(it) }
-        reader?.let { remove(it) }
+        remove(fragment)
     }
 }
-
-private val Locator.readingProgress: Double
-    get() = (locations.totalProgression ?: locations.progression ?: 0.0).coerceIn(0.0, 1.0)

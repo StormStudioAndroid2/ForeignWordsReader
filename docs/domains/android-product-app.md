@@ -35,6 +35,7 @@ The main source files are:
 - `app-android/src/main/kotlin/com/example/myapplication/android/reader/DefaultAndroidReaderComponent.kt`
 - `app-android/src/main/kotlin/com/example/myapplication/android/ui/main/MainContent.kt`
 - `app-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderContent.kt`
+- `app-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderProgressBar.kt`
 - `app-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReadiumNavigatorHost.kt`
 - `shared/src/androidMain/kotlin/com/example/myapplication/shared/data/AndroidBookLibraryStoreFactory.kt`
 - `shared/src/androidMain/kotlin/com/example/myapplication/shared/processing/AndroidGlobalFrequencyRepository.kt`
@@ -280,8 +281,12 @@ Android controls include:
 - words;
 - disabled contents placeholder;
 - disabled settings placeholder;
-- whole-book screen count (`currentPage/totalPages`) and book-progress
-  slider.
+- a progress slider with a percentage above it.
+
+`ReaderProgressBar.kt` uses the shared `ReaderProgress.format(Double)` for the
+label, for example `24,3%`. The slider follows `ReaderComponent.Model.readingProgress`.
+During a drag, Compose previews the selected value and sends a seek request
+on release. See the [reader contract](reader-search-domain.md#reader-component-contract).
 
 Search state and result actions belong to the shared search component. The
 words modal state belongs to the shared words component. The Android overlay
@@ -351,9 +356,6 @@ It owns:
 - toggling Android reader chrome on center taps;
 - collecting `currentLocator` from the navigator;
 - forwarding locator JSON and book progress to the shared reader component;
-- hosting a second, non-interactive container of the same size for
-  `AndroidBookPagination`, which measures reflowable resources in reading order
-  and combines the counts with the visible pagination listener in `BookPageMap`;
 - seeking to a progression when the Android progress slider emits a request;
 - removing the navigator fragment when the composition is disposed and the
   FragmentManager state is not saved.
@@ -545,10 +547,10 @@ Shared component behavior belongs to the shared domain tests, usually:
 Run Android unit or instrumentation tests only when they protect Android
 adaptation behavior that cannot be covered by shared tests.
 
-The emulator suite includes `ReaderPaginationTest`.
-It renders a temporary EPUB with 12, 1, and 18 screens in three
-resources, visiting every screen from the first to the last and back.
-Run it with `AndroidJUnitRunner` using `adb -s` on the selected emulator.
+The emulator suite includes `ReaderProgressTest`.
+The reader tests check percentage previews during a drag, seeking on release
+and updates after turning pages in a temporary EPUB.
+Run them with `AndroidJUnitRunner` using `adb -s` on the selected emulator.
 Do not use `connectedDebugAndroidTest` on an emulator whose app data
 must be preserved: its cleanup can uninstall the app. Launch success by itself
 is not a test pass.
