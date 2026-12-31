@@ -1,5 +1,18 @@
 import XCTest
 
+final class LibrarySmokeTests: XCTestCase {
+    func testLibraryShowsTitleAndImportAction() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--ui-test-show-library")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["Foreign Words Reader"].waitForExistence(timeout: 15))
+        let importButton = app.buttons["Open new book"]
+        XCTAssertTrue(importButton.waitForExistence(timeout: 15))
+        XCTAssertTrue(importButton.isEnabled)
+    }
+}
+
 final class ReaderProgressTests: XCTestCase {
     private func openRestoredBook(_ app: XCUIApplication) throws {
         app.launch()

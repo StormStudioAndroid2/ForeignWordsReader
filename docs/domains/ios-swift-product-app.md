@@ -93,6 +93,8 @@ URL access, or file-system details into `commonMain`.
 - `IosReaderComponentFactory`;
 - `IosReaderPersistence.lastReadableEpubUriString()` as the startup reader
   restore value.
+- a debug-only `--ui-test-show-library` launch argument that disables reader
+  restore for XCTest UI smoke without clearing app data.
 
 `RootView` owns iOS rendering branches for the current root child:
 
@@ -502,12 +504,13 @@ Shared component behavior belongs to the shared domain tests, usually:
 ./gradlew :shared:jvmTest
 ```
 
-The `app-ios-swiftUITests` target provides `ReaderProgressTests`.
-The reader test checks the percentage after turning pages and after relaunching
-the app. It requires a restored EPUB and skips when the app opens the library
-instead. Run the test with
+The `app-ios-swiftUITests` target provides `LibrarySmokeTests` and
+`ReaderProgressTests`. The reader test checks the percentage after turning
+pages and after relaunching the app. It requires a restored EPUB and skips
+when the app opens the library instead. Run the tests with
 `xcodebuild test` on a selected simulator and a fresh `-resultBundlePath`.
-Inspect the `.xcresult` for the actual test result;
+The library test passes `--ui-test-show-library` and checks the library title and
+enabled import button. Inspect the `.xcresult` for the actual test result;
 launch success by itself is not a test pass. Continue using simulator smoke
 verification for runtime behavior that depends on Readium, UIKit, or
 security-scoped file access.

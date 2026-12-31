@@ -14,10 +14,19 @@ struct iOSApp: App {
 }
 
 class AppDelegate: NSObject, UIApplicationDelegate {
+    private static var initialReaderUriString: String? {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-show-library") {
+            return nil
+        }
+        #endif
+        return IosReaderPersistence.lastReadableEpubUriString()
+    }
+
     let root: RootComponent = DefaultRootComponent(
         componentContext: DefaultComponentContext(lifecycle: ApplicationLifecycle()),
         readerComponentFactory: IosReaderComponentFactory(),
         bookLibraryGateway: IosBookLibraryGateway(),
-        initialReaderUriString: IosReaderPersistence.lastReadableEpubUriString()
+        initialReaderUriString: AppDelegate.initialReaderUriString
     )
 }

@@ -84,6 +84,10 @@ Platform entrypoints provide the initial reader URI:
 - Android passes `lastReadableEpubUriString(this)`;
 - iOS Swift passes `IosReaderPersistence.lastReadableEpubUriString()`.
 
+The Android and iOS entrypoints can suppress reader restore for debug UI smoke
+tests through platform-only launch parameters. Ordinary startup and the shared
+root contract are unchanged; see the platform app docs for those test hooks.
+
 ## Feature wiring
 
 `DefaultRootComponent` wires feature components by passing callbacks and
