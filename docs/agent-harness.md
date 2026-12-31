@@ -63,6 +63,7 @@ the implementation crosses a boundary discovered during coding.
 | `native/udpipe` | `docs/domains/native-udpipe-runtime.md` | Book preprocessing if output semantics change |
 | `scripts` frequency tools | `docs/global-frequency-db.md` | Database storage for bundled asset versioning |
 | Bundled frequency DB assets | `docs/domains/database-storage.md` | `docs/global-frequency-db.md` |
+| `tracker` and `scripts/tracker` | [Local task tracker](task-tracker.md) | [Task creation and conflicts](../.agents/skills/tracker-triage/SKILL.md) and [assigned work](../.agents/skills/task-tracker/SKILL.md). Its SQLite file is separate from application databases. |
 | `README.md` or `AGENTS.md` | This file | Affected domain docs |
 
 ## Domain summaries

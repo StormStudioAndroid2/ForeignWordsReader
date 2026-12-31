@@ -1,0 +1,3 @@
+interface:
+  display_name: "Tracker Triage"
+  short_description: "Propose and edit tasks, resolve tracker conflicts"

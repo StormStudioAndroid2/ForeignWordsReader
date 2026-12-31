@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Доска · ForeignWordsReader</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <svg class="logo" width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="currentColor"/>
+        <g stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 10c-3-1.6-6-2-10-1v13c4-1 7-.6 10 1 3-1.6 6-2 10-1V9c-4-1-7-.6-10 1v13"/>
+          <path d="M9.5 13h3m7 0h3m-13 3.5h2"/>
+        </g>
+      </svg>
+      ForeignWordsReader
+    </div>
+    <nav aria-label="Разделы трекера">
+      <button data-view="board" aria-current="page">Доска</button>
+      <button data-view="features">Функции <span id="pending" class="counter" hidden></span></button>
+      <button data-view="history">История</button>
+    </nav>
+    <div id="connection" role="status">Подключение</div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h1 id="heading">Задачи</h1>
+      <button class="btn" id="attention" aria-pressed="false" hidden>Ждут решения</button>
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>
+        </svg>
+        <input id="query" type="search" aria-label="Поиск" placeholder="Поиск по задачам" autocomplete="off">
+        <kbd>⌘ K</kbd>
+      </label>
+      <button id="new" class="btn primary" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 2v12M2 8h12"/>
+        </svg>
+        Новая задача
+      </button>
+    </div>
+    <p id="offline" role="alert" hidden></p>
+    <div id="workspace">
+      <noscript>Для работы с доской включи JavaScript.</noscript>
+    </div>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+[
+  {
+    "title": "Импорт книги EPUB",
+    "description": "Читатель выбирает файл. Приложение добавляет книгу в библиотеку, загружает название, автора и обложку при наличии и открывает книгу.",
+    "domain": "Библиотека",
+    "android": "Системный выбор файла. Приложение запрашивает постоянный доступ на чтение. Полная проверка импорта не подтверждена.",
+    "ios": "Системный выбор файла с сохранением доступа через закладку безопасности. Полная проверка импорта не подтверждена.",
+    "source": "shared/src/commonMain/kotlin/com/example/myapplication/shared/main/DefaultMainComponent.kt:42\napp-android/src/main/kotlin/com/example/myapplication/android/reader/AndroidBookLibraryGateway.kt:217\napp-ios-swift/app-ios-swift/reader-platform/IosBookLibraryGateway.swift:116\napp-ios-swift/app-ios-swift/reader-platform/IosReaderPersistence.swift:10"
+  },
+  {
+    "title": "Библиотека и недавние книги",
+    "description": "В начале списка видны недавно открытые книги. В строке книги отображается ход обработки слов, число обработанных токенов или сообщение об ошибке.",
+    "domain": "Библиотека",
+    "android": "Список реализован. Есть UI-тест заголовка библиотеки и кнопки импорта. Проверка порядка книг не подтверждена.",
+    "ios": "Список реализован. Есть XCTest заголовка библиотеки и кнопки импорта. Проверка порядка книг не подтверждена.",
+    "source": "shared/src/commonMain/sqldelight/com/example/myapplication/shared/data/BookDatabase.sq:97\napp-android/src/main/kotlin/com/example/myapplication/android/ui/main/MainContent.kt:217\napp-ios-swift/app-ios-swift/MainView.swift:97\napp-android/src/androidTest/kotlin/com/example/myapplication/android/LibrarySmokeTest.kt:16\napp-ios-swift/app-ios-swiftUITests/LibrarySmokeTests.swift:4"
+  },
+  {
+    "title": "Возобновление чтения",
+    "description": "При запуске приложение пытается открыть последнюю доступную книгу. Для каждой книги сохраняется позиция чтения.",
+    "domain": "Чтение",
+    "android": "Позиция восстанавливается из сохранённых данных книги. Проверка после перезапуска на устройстве не подтверждена.",
+    "ios": "Позиция восстанавливается из сохранённых данных книги. Есть XCTest на перезапуск, который пропускается без доступной книги. Результат запуска не подтверждён.",
+    "source": "app-android/src/main/kotlin/com/example/myapplication/android/MainActivity.kt:64\napp-android/src/main/kotlin/com/example/myapplication/android/reader/DefaultAndroidReaderComponent.kt:234\napp-ios-swift/app-ios-swift/iOSApp.swift:23\napp-ios-swift/app-ios-swift/reader-platform/IosReaderRuntime.swift:109\napp-ios-swift/app-ios-swiftUITests/LibrarySmokeTests.swift:46"
+  },
+  {
+    "title": "Переход по книге с помощью ползунка",
+    "description": "При перетаскивании ползунка читатель видит выбранный процент. Переход по книге происходит при отпускании ползунка.",
+    "domain": "Чтение",
+    "android": "Есть UI-тест предпросмотра позиции и перехода при отпускании ползунка. Результат запуска не подтверждён.",
+    "ios": "Ползунок вызывает переход в Readium. Проверка точности перехода на устройстве не подтверждена.",
+    "source": "app-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderProgressBar.kt:190\napp-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderContent.kt:109\napp-android/src/androidTest/kotlin/com/example/myapplication/android/ReaderProgressTest.kt:43\napp-ios-swift/app-ios-swift/reader-platform/ReaderView.swift:272\napp-ios-swift/app-ios-swift/reader-platform/IosEpubReaderViewController.swift:141"
+  },
+  {
+    "title": "Прогресс чтения в процентах",
+    "description": "Над ползунком отображается позиция в книге, например 24,3%. Округление до десятых долей процента меняет только подпись.",
+    "domain": "Чтение",
+    "android": "Есть UI-тест изменения процента при перелистывании и переходе по книге. Результат запуска не подтверждён.",
+    "ios": "Есть XCTest изменения процента при перелистывании и восстановления после перезапуска. Результат запуска не подтверждён.",
+    "source": "shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/ReaderProgress.kt:7\napp-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderProgressBar.kt:181\napp-ios-swift/app-ios-swift/reader-platform/ReaderView.swift:256\napp-android/src/androidTest/kotlin/com/example/myapplication/android/ReaderProgressTest.kt:95\napp-ios-swift/app-ios-swiftUITests/LibrarySmokeTests.swift:46"
+  },
+  {
+    "title": "Поиск по тексту книги",
+    "description": "Читатель видит совпадения с фрагментами текста, может загрузить следующие результаты и перейти к выбранному месту.",
+    "domain": "Поиск",
+    "android": "Есть переход и подсветка совпадения при поддержке навигатором. Проверка на устройстве не подтверждена.",
+    "ios": "Есть переход и подсветка совпадения при поддержке навигатором. Проверка на устройстве не подтверждена.",
+    "source": "shared/src/commonMain/kotlin/com/example/myapplication/shared/reader/DefaultSearchComponent.kt:98\napp-android/src/main/kotlin/com/example/myapplication/android/reader/DefaultAndroidReaderComponent.kt:388\napp-android/src/main/kotlin/com/example/myapplication/android/reader/DefaultAndroidReaderComponent.kt:350\napp-ios-swift/app-ios-swift/reader-platform/IosReaderSearchGateway.swift:22\napp-ios-swift/app-ios-swift/reader-platform/IosEpubReaderViewController.swift:149"
+  },
+  {
+    "title": "Частые слова книги",
+    "description": "Окно Frequent words показывает до 100 отобранных слов, их формы в тексте и число употреблений в книге.",
+    "domain": "Слова",
+    "android": "Из строки слова доступны словарь и перевод через внешние приложения. Проверка на устройстве не подтверждена.",
+    "ios": "Доступны системный словарь и меню «Поделиться» по кнопке Translate. Проверка на устройстве не подтверждена.",
+    "source": "shared/src/commonMain/kotlin/com/example/myapplication/shared/processing/BookProcessingModels.kt:9\nshared/src/commonMain/kotlin/com/example/myapplication/shared/processing/BookIndexBuilder.kt:129\napp-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderWordsOverlay.kt:184\napp-ios-swift/app-ios-swift/reader-platform/ReaderView.swift:659\napp-ios-swift/app-ios-swift/reader-platform/ReaderView.swift:723"
+  },
+  {
+    "title": "Словарь для выделенного текста",
+    "description": "Команда Dictionary в меню выделения открывает словарь для выбранного слова или фразы.",
+    "domain": "Слова",
+    "android": "Можно выбрать установленный словарь и запомнить выбор. Проверка на устройстве не подтверждена.",
+    "ios": "Открывается системный словарь. Проверка на устройстве не подтверждена.",
+    "source": "app-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ReaderSelectionActionModeCallback.kt:30\napp-android/src/main/kotlin/com/example/myapplication/android/ui/reader/DictionaryAppPickerDialogFragment.kt:130\napp-ios-swift/app-ios-swift/reader-platform/IosEpubReaderViewController.swift:90"
+  },
+  {
+    "title": "Перевод выделенного текста",
+    "description": "Команда Translate передаёт выделенный фрагмент книги на перевод из меню читалки.",
+    "domain": "Слова",
+    "android": "Перевод выполняет подходящее внешнее приложение. Проверка на устройстве не подтверждена.",
+    "ios": "С iOS 17.4 перевод открывается внутри читалки. Симулятор показывает пояснение. Проверка на физическом устройстве не подтверждена. В более ранних версиях используется команда Readium.",
+    "source": "app-android/src/main/kotlin/com/example/myapplication/android/ui/reader/ExternalTextActionLauncher.kt:51\napp-ios-swift/app-ios-swift/reader-platform/IosEpubReaderViewController.swift:113\napp-ios-swift/app-ios-swift/reader-platform/ReaderView.swift:118"
+  }
+]

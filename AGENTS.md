@@ -80,3 +80,16 @@ Use `module-unit-test` for Gradle unit tests selected by module and target.
 
 Do not run destructive commands such as app uninstall, simulator erase, or data
 reset unless the user explicitly asks for a clean state.
+
+## Local task tracker
+
+For task proposals, creation, edits and conflicts, follow
+[`tracker-triage`](.agents/skills/tracker-triage/SKILL.md). Ask the user
+and wait for explicit consent before filing an agent-initiated task, including
+follow-ups discovered during ordinary coding or review. A direct request to
+add a task already authorizes that entry. Creation does not assign work.
+
+For board queries, catalog work and direct FWR/TRK assignments, follow
+[`task-tracker`](.agents/skills/task-tracker/SKILL.md) and
+[the local runbook](docs/task-tracker.md). Only take an explicitly assigned
+ID. The developer approves designs, accepts results and confirms catalog changes.
