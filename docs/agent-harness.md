@@ -40,7 +40,7 @@ verification is necessary.
 | --- | --- | --- | --- |
 | R0 docs-only | README, agent docs, domain text | This harness plus affected docs | ASCII check, reference `rg`, `git diff --check` |
 | R1 local logic change | One shared function, parser, mapper, or store helper | Owning domain doc | Focused unit tests for the changed contract |
-| R2 new feature in one domain | New shared state, action, screen, overlay, or store behavior | Owning domain doc plus adjacent-domain rules | Owning-domain tests plus `./gradlew :shared:test` when shared code changes |
+| R2 new feature in one domain | New shared state, action, screen, overlay, or store behavior | Owning domain doc plus adjacent-domain rules | Owning-domain tests plus `./gradlew :shared:jvmTest` when shared code changes |
 | R3 cross-domain or platform change | Shared contract plus Android/iOS runtime, UI, or lifecycle | All owning and adjacent domain docs | Shared tests plus affected platform build or runbook |
 | R4 storage, native, or preprocessing risk | SQL migration, generated asset, pipeline fingerprint, UDPipe ABI, model, or index semantics | Storage, preprocessing, native, and global-frequency docs as applicable | Versioning checks, focused tests, native/build checks, and targeted smoke verification |
 
@@ -163,11 +163,25 @@ protect the contract being changed.
 
 Pick the smallest useful verification set.
 
+Repository-local mobile skills under `.agents/skills/` provide separate Android
+and iOS build, emulator install, and UI test workflows. Use `android-build`,
+`android-install`, or `android-test` for Android; use `ios-build`, `ios-install`,
+or `ios-test` for the SwiftUI product app. The platform domain docs own the
+commands and safety rules. `scripts/mobile/resolve-target.py` selects an
+explicit emulator or the documented default without clearing device data.
+Use `module-unit-test` for unit tests by Gradle module and target. Only `shared`
+currently has unit-test sources; the other modules' empty tasks do not count
+as passing tests.
+
 Shared/common behavior:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
+
+`commonTest` and `jvmTest` run through `:shared:jvmTest`. `:shared:test`
+aggregates Android host unit-test variants; use `:shared:testDebugUnitTest`
+when that target is required.
 
 Android build/run:
 
@@ -202,14 +216,14 @@ Use this matrix after selecting the owning domain.
 
 | Domain | Usual command | Current or expected coverage | Platform verification trigger |
 | --- | --- | --- | --- |
-| App architecture | `./gradlew :shared:test` | Future `DefaultRootComponentTest` for initial stack, push, pop, and `popTo` | Run Android/iOS rendering checks when adding root children |
-| Library | `./gradlew :shared:test` | Future `DefaultMainComponentTest` and `BookLibraryStoreTest`; gateway helpers when extractable | Platform smoke when Readium import, metadata, cover, or text extraction changes |
+| App architecture | `./gradlew :shared:jvmTest` | Future `DefaultRootComponentTest` for initial stack, push, pop, and `popTo` | Run Android/iOS rendering checks when adding root children |
+| Library | `./gradlew :shared:jvmTest` | `BookLibraryStoreTest`, future `DefaultMainComponentTest` and gateway helpers when extractable | Platform smoke when Readium import, metadata, cover, or text extraction changes |
 | Reader/search | `./gradlew :shared:jvmTest` | `ReaderProgressTest`, `DefaultWordsComponentTest` and future `DefaultSearchComponentTest` | Android/iOS runbooks when reader runtime, overlay rendering, search, or navigation changes |
-| Book preprocessing | `./gradlew :shared:test` | Existing processor, pipeline, parser, index builder, and filter tests | Native or platform smoke only when provider/model/runtime behavior changes |
+| Book preprocessing | `./gradlew :shared:jvmTest` | Existing processor, pipeline, parser, index builder, and filter tests | Native or platform smoke only when provider/model/runtime behavior changes |
 | Database/storage | `./gradlew :shared:jvmTest` | `BookLibraryStoreTest` and `BookDatabaseMigrationTest` | Platform asset-copy checks when install paths or bundled DB versions change |
 | Native UDPipe runtime | `./gradlew :shared:buildUdpipeIos`; `./gradlew :shared:linkIosSimulatorArm64`; Android native build through `./gradlew :app-android:assembleDebug` | Common tests do not prove native runtime behavior | Smoke on affected platform when ABI, model install, provider lifecycle, or output semantics changes |
-| Android product app | `./gradlew :app-android:assembleDebug` | `ReaderProgressTest` checks reading progress in a temporary EPUB | Use Android device runbook after Android runtime/UI changes |
-| iOS Swift product app | Documented `xcodebuild` simulator build; `xcodebuild test` for UI smoke | `ReaderProgressTests` checks reading progress in a restored book | Use simulator runbook after iOS runtime/UI changes |
+| Android product app | `./gradlew :app-android:assembleDebug`; `python3 scripts/mobile/run-android-ui-test.py` for UI smoke | `LibrarySmokeTest` checks library actions and `ReaderProgressTest` checks reading progress | Use Android device runbook after Android runtime/UI changes |
+| iOS Swift product app | Documented `xcodebuild` simulator build; `xcodebuild test` for UI smoke | `LibrarySmokeTests` checks library actions and `ReaderProgressTests` checks reading progress | Use simulator runbook after iOS runtime/UI changes |
 | Global frequency DB | `python3 -m unittest scripts/test_generate_wordfreq_db.py` | Builder tests cover generation rules; use small generation smoke for output checks | Platform asset-copy checks when a new DB asset is bundled |
 
 For global-frequency output smoke, use:

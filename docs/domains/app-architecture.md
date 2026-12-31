@@ -255,7 +255,7 @@ Use `docs/agent-harness.md` for the full verification matrix.
 For root navigation or shared root wiring changes, the default command is:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 `DefaultRootComponentTest` is the expected coverage home for initial stack,

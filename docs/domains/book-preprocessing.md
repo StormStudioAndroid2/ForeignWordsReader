@@ -382,7 +382,7 @@ For shared preprocessing, parser, index, stage, processor, or fingerprint
 changes, the default command is:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 Current common tests already cover the processor, pipeline, CoNLL-U parser,

@@ -149,6 +149,12 @@ Current Android launch facts:
 - Android SDK platform tools path from the current `local.properties`:
   `/Users/sergeykudinov/Library/Android/sdk/platform-tools/adb`.
 
+The repository-local skills `android-build`, `android-install`, and
+`android-test` use this runbook. For emulator install and test,
+`python3 scripts/mobile/resolve-target.py android` selects `ANDROID_SERIAL`,
+the sole ready emulator, or boots `Pixel_6a_API_35`. Multiple ready emulators
+without an explicit serial are an error.
+
 Use the physical-device flow by default:
 
 ```bash
@@ -547,11 +553,16 @@ Shared component behavior belongs to the shared domain tests, usually:
 Run Android unit or instrumentation tests only when they protect Android
 adaptation behavior that cannot be covered by shared tests.
 
-The emulator suite includes `ReaderProgressTest`.
+The emulator suite includes `LibrarySmokeTest` and `ReaderProgressTest`.
 The reader tests check percentage previews during a drag, seeking on release
 and updates after turning pages in a temporary EPUB.
-Run them with `AndroidJUnitRunner` using `adb -s` on the selected emulator.
-Do not use `connectedDebugAndroidTest` on an emulator whose app data
+Run them with `python3 scripts/mobile/run-android-ui-test.py`. The runner builds
+the app and test APKs, installs them on one selected emulator, and invokes
+`AndroidJUnitRunner` with `adb -s`. It requires `OK (N tests)` with `N > 0`,
+writes a JSON report under `app-android/build/test-results/manual/`, and verifies
+that the app remains installed. The library test launches a debug Activity with
+`EXTRA_UI_TEST_SHOW_LIBRARY`, then checks the library title and enabled import
+button. Do not use `connectedDebugAndroidTest` on an emulator whose app data
 must be preserved: its cleanup can uninstall the app. Launch success by itself
 is not a test pass.
 

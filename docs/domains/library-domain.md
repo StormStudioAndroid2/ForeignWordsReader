@@ -248,7 +248,7 @@ For shared library component, model, gateway contract, or store mapping changes,
 the default command is:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 `DefaultMainComponentTest` and `BookLibraryStoreTest` are the expected coverage

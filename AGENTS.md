@@ -63,11 +63,20 @@ playbook` sections, follow them for that domain.
 ## Verification defaults
 
 - Task rank and domain verification matrix: `docs/agent-harness.md`
-- Shared/common behavior: `./gradlew :shared:test`
+- Shared/common behavior: `./gradlew :shared:jvmTest` (use `module-unit-test` for target-specific tests)
 - Android build/run: follow `docs/domains/android-product-app.md`
 - iOS simulator build/run: follow `docs/domains/ios-swift-product-app.md`
 - Preprocessing-stage changes: use skill `add-book-preprocessing-stage`
 - Docs-only changes: run ASCII and `rg` reference checks
+
+## Build, install, and test skills
+
+Use the repository-local skills under `.agents/skills/` for repeatable emulator
+workflows: `android-build`, `android-install`, `android-test`, `ios-build`,
+`ios-install`, and `ios-test`. The platform domain docs remain the source of
+truth for app ids, build paths, and safety rules. The test skills run actual
+instrumentation or XCTest UI tests; a successful launch alone is not a test pass.
+Use `module-unit-test` for Gradle unit tests selected by module and target.
 
 Do not run destructive commands such as app uninstall, simulator erase, or data
 reset unless the user explicitly asks for a clean state.

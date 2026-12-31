@@ -155,6 +155,21 @@ Current iOS launch facts:
 - default simulator target: `iPhone 16 Pro` on iOS `18.4`;
 - default simulator UDID: `806717FC-839D-461B-B4A0-DAEE93A128B8`.
 
+The repository-local skills `ios-build`, `ios-install`, and `ios-test` use this
+runbook. `python3 scripts/mobile/resolve-target.py ios` selects
+`IOS_SIMULATOR_ID`, the sole booted simulator, or the documented default.
+Multiple booted simulators without an explicit UDID are an error.
+`scripts/rebuild-ios-simulator.sh` is a combined convenience command. By
+default it builds, installs, and launches on a selected simulator, booting that
+simulator when needed. Pass `--simulator-id` to select a UDID explicitly; this
+takes precedence over `IOS_SIMULATOR_ID` and the older `SIMULATOR_ID`. Without
+an explicit selection, the script lists available simulators and prompts in an
+interactive terminal. In a noninteractive run, it lists them and exits instead
+of choosing one. `--install-running` requires a booted simulator and installs
+the existing nonempty app bundle without building or launching. The script uses
+`app-ios-swift/build` by default and opens Simulator UI only with
+`OPEN_SIMULATOR_UI=1`.
+
 Use this simulator flow by default:
 
 ```bash

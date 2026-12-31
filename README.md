@@ -97,7 +97,7 @@ The canonical task rank and domain verification matrix lives in
 Shared/common behavior:
 
 ```bash
-./gradlew :shared:test
+./gradlew :shared:jvmTest
 ```
 
 Android:
@@ -112,6 +112,16 @@ iOS Swift:
   `docs/domains/ios-swift-product-app.md`.
 - The default agent path uses `xcodebuild`, `simctl`, and deterministic
   `-derivedDataPath app-ios-swift/build`.
+
+Repository-local skills in `.agents/skills/` split these workflows into
+`android-build`, `android-install`, `android-test`, `ios-build`, `ios-install`,
+and `ios-test`. The test skills run Android instrumentation or iOS XCTest UI
+smoke tests on emulators. Android uses `scripts/mobile/run-android-ui-test.py`
+to preserve the installed app during instrumentation. `ANDROID_SERIAL` and
+`IOS_SIMULATOR_ID` select an
+explicit emulator; `scripts/mobile/resolve-target.py` selects or boots a
+documented default when none is specified.
+Use `module-unit-test` for unit tests by Gradle module and target.
 
 Docs-only changes:
 
