@@ -17,6 +17,7 @@ venv
 /site
 /dist
 /tmp/
+/debug-lemma-index/
 /mkdocs_material.egg-info
 .vscode
 .kotlin
