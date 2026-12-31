@@ -405,7 +405,9 @@ shared schema or processing semantics attached to those files.
 
 Current Android-owned storage and asset wiring includes:
 
-- book database creation through `AndroidBookLibraryStoreFactory`;
+- book database creation through `AndroidBookLibraryStoreFactory`, which
+  shares one process-wide store backed by the application context across
+  library and reader sessions;
 - cover files under `filesDir/book-covers`;
 - debug lemma export files under `filesDir/debug-lemma-index`;
 - reader locator and last-readable-URI values in `readium_reader`
