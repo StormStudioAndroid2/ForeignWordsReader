@@ -268,6 +268,9 @@ It owns:
 - forwarding search dismiss, query, submit, clear, load-more, and result-click
   events to the shared search component;
 - forwarding words dismiss events to the shared words component;
+- presenting Frequent Words Dictionary through
+  `UIReferenceLibraryViewController` and Frequent Words Translate through the
+  system `UIActivityViewController` share sheet;
 - translating progress slider changes into iOS reader navigation requests.
 
 `ReaderChromeOverlay` owns iOS reader chrome presentation. Its current controls
@@ -323,6 +326,16 @@ It owns:
 
 - embedding `EPUBNavigatorViewController`;
 - setting paginated EPUB preferences with `scroll: false`;
+- configuring Readium selected-text editing actions as rights-aware Copy, an
+  app-labeled Dictionary action, and an app-labeled Translate action on iOS
+  17.4 and later, while retaining Readium's native Translate action on older
+  supported iOS versions;
+- presenting `UIReferenceLibraryViewController` for selected-text Dictionary
+  without replacing the active reader or changing shared root navigation;
+- forwarding selected text from the iOS 17.4+ Translate action to `ReaderView`,
+  which owns Apple's in-app `translationPresentation`; simulator builds show a
+  neutral physical-device requirement instead because Apple translation does
+  not run in the iOS Simulator;
 - binding `DirectionalNavigationAdapter`;
 - forwarding location changes to the iOS runtime;
 - implementing previous and next page navigation;
@@ -387,6 +400,12 @@ Current platform parity facts:
 - iOS implements previous and next reader navigation through Readium Swift
   Toolkit.
 - Android currently keeps previous and next reader actions as no-ops.
+- iOS Frequent Words Dictionary stays in the app through the system reference
+  library controller. Frequent Words Translate currently opens a share sheet
+  and can leave the app only after the user chooses an external destination.
+- iOS selected-text Translate stays in the app through Apple's translation
+  presentation on physical devices running iOS 17.4 or later. Older supported
+  versions retain the system-controlled Readium Translate action.
 - iOS Swift uses security-scoped bookmarks for selected EPUB files.
 - Android uses SAF persisted URI permissions.
 - iOS debug lemma export writes per-book top-lemma files.

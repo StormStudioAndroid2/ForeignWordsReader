@@ -33,18 +33,33 @@ default array is:
 [.copy, .share, .lookup, .translate]
 ```
 
-The menu can instead be limited to Copy, a custom Dictionary command, and the
-native Translate command:
+The menu can instead be limited to Copy, a custom Dictionary command, and a
+version-appropriate Translate command. On iOS 17.4 and later, Translate is a
+custom action so UIKit does not suppress it through native selector
+availability. On older supported versions, Readium's native Translate action
+remains the only public direct route to the system translation surface:
 
 ```swift
-editingActions: [
-    .copy,
-    EditingAction(
-        title: "Dictionary",
-        action: #selector(openDictionaryForSelection)
-    ),
-    .translate,
-]
+private static func makeEditingActions() -> [EditingAction] {
+    let translationAction: EditingAction
+    if #available(iOS 17.4, *) {
+        translationAction = EditingAction(
+            title: "Translate",
+            action: #selector(openTranslationForSelection)
+        )
+    } else {
+        translationAction = .translate
+    }
+
+    return [
+        .copy,
+        EditingAction(
+            title: "Dictionary",
+            action: #selector(openDictionaryForSelection)
+        ),
+        translationAction,
+    ]
+}
 ```
 
 A custom `EditingAction` uses normal UIKit target-action dispatch. Its selector
@@ -160,16 +175,19 @@ itself. Readium uses the selectors only to participate in UIKit's standard edit
 action routing; invoking underscored or undocumented selectors directly would
 rely on private behavior.
 
-### Translation framework
+### Translation presentation and framework
 
-Apple's Translation framework is available on iOS 18 and later. Its SwiftUI
-`translationPresentation` modifier can present the built-in translation UI for
-text supplied by the app. `TranslationSession` can perform translations when
-the product needs a custom result experience.
+SwiftUI's `translationPresentation` modifier is available on iOS 17.4 and
+later. It presents Apple's in-app translation UI for text supplied by the app.
+The lower-level `TranslationSession` APIs are available on iOS 18 and later
+when the product needs a custom result experience.
 
-This is a valid implementation behind an iOS 18 availability check, but it
-cannot be the sole translation path while the deployment target remains iOS
-15.2.
+ForeignWordsReader uses `translationPresentation` behind an iOS 17.4
+availability check. The selected-text command forwards the captured string
+from the UIKit reader controller into `ReaderView`, which owns the SwiftUI
+presentation. The iOS Simulator cannot perform Apple translation, so simulator
+builds show a neutral explanation and require a physical device for functional
+translation verification.
 
 ### Share sheet
 
@@ -191,16 +209,16 @@ Yes. With the current minimum OS version, the strongest three-action menu is:
 1. Readium `.copy`, which preserves EPUB copy-rights checks.
 2. A custom `Dictionary` action presenting
    `UIReferenceLibraryViewController`.
-3. Readium `.translate`, which keeps access to the system Translate command on
-   iOS 15.2 and later.
+3. A custom `Translate` action backed by `translationPresentation` on iOS 17.4
+   and later, with Readium `.translate` retained on iOS 15.2 through 17.3.
 
 Using Readium `.lookup` instead of the custom Dictionary action is also
 possible, but it may add `Search Web` and uses the system label `Look Up`.
 
-A fully custom Translate action with app-controlled system presentation is
-possible only on iOS 18 and later through the Translation framework. On iOS
-15-17, replacing Readium `.translate` with a custom selector would lose the
-only supported direct path to the system translation surface.
+The app-owned action makes the command eligible regardless of UIKit's native
+`translate:` selector state on iOS 17.4 and later. On iOS 15.2 through 17.3,
+replacing Readium `.translate` would lose the only supported direct path to the
+system translation surface.
 
 ## Technical Constraints
 
@@ -212,12 +230,15 @@ only supported direct path to the system translation surface.
   selected term.
 - Translation availability depends on OS version, language support, downloads,
   region, and system state.
+- Apple translation does not run in the iOS Simulator; functional verification
+  requires a physical device.
 - The selection can disappear before a selector reads it; blank text must be
   ignored.
 - Presenting a dictionary or translation surface must occur from a visible
   view controller on the main actor.
-- `UIReferenceLibraryViewController` and native Translate are system surfaces;
-  they do not return reusable definition or translation models to the reader.
+- `UIReferenceLibraryViewController`, `translationPresentation`, and native
+  Translate on older iOS versions are system surfaces; they do not return
+  reusable definition or translation models to the reader.
 - External apps cannot be discovered or opened through one universal iOS
   dictionary or translation API.
 
@@ -228,10 +249,11 @@ and Dictionary and Translate can be exposed as separate commands. Readium's
 menu configuration and selection APIs should remain the integration surface.
 
 For the current iOS 15.2 baseline, use Readium's rights-aware `.copy`, a custom
-Dictionary action backed by `UIReferenceLibraryViewController`, and Readium's
-native `.translate`. The iOS 18 Translation framework is an additional modern
-translation option, while share sheets and provider URLs have weaker or
-vendor-specific semantics.
+Dictionary action backed by `UIReferenceLibraryViewController`, and an
+availability-split Translate implementation. iOS 17.4 and later use a custom
+menu action and Apple's `translationPresentation`; iOS 15.2 through 17.3 retain
+Readium's native `.translate`. Share sheets and provider URLs have weaker or
+vendor-specific semantics and are not selected-text fallbacks.
 
 ## References
 

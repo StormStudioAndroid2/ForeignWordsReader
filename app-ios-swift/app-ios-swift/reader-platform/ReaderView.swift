@@ -1,4 +1,5 @@
 import SwiftUI
+import Translation
 import UIKit
 import shared
 
@@ -15,6 +16,12 @@ struct ReaderView: View {
     private var readerState: IosReaderState
     @State
     private var overlayVisible = false
+    @State
+    private var translationText = ""
+    @State
+    private var translationPresented = false
+    @State
+    private var simulatorTranslationAlertPresented = false
 
     init(_ component: ReaderComponent) {
         self.component = component
@@ -45,6 +52,20 @@ struct ReaderView: View {
         .animation(.easeInOut(duration: 0.2), value: searchModel.isVisible)
         .animation(.easeInOut(duration: 0.2), value: wordsModel.isVisible)
         .navigationBarTitle(readerTitle, displayMode: .inline)
+        .modifier(
+            ReaderTranslationPresentationModifier(
+                text: translationText,
+                isPresented: $translationPresented
+            )
+        )
+        .alert(
+            "Translation unavailable",
+            isPresented: $simulatorTranslationAlertPresented
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Translation is unavailable in the iOS Simulator. Run the app on a physical device to test translation.")
+        }
     }
 
     private var readerTitle: String {
@@ -63,6 +84,9 @@ struct ReaderView: View {
                     reader: reader,
                     onCenterTap: {
                         overlayVisible.toggle()
+                    },
+                    onTranslationRequested: { text in
+                        presentTranslation(text)
                     }
                 )
                 .padding([.bottom, .top])
@@ -88,6 +112,38 @@ struct ReaderView: View {
                 message: message,
                 onBackClicked: component.onBackClicked
             )
+        }
+    }
+
+    private func presentTranslation(_ text: String) {
+        guard !translationPresented, !simulatorTranslationAlertPresented else {
+            return
+        }
+
+        #if targetEnvironment(simulator)
+        simulatorTranslationAlertPresented = true
+        #else
+        if #available(iOS 17.4, *) {
+            translationText = text
+            translationPresented = true
+        }
+        #endif
+    }
+}
+
+private struct ReaderTranslationPresentationModifier: ViewModifier {
+    let text: String
+    @Binding var isPresented: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 17.4, *) {
+            content.translationPresentation(
+                isPresented: $isPresented,
+                text: text
+            )
+        } else {
+            content
         }
     }
 }
@@ -265,14 +321,17 @@ private struct ErrorReaderView: View {
 private struct EpubNavigatorContainer: UIViewControllerRepresentable {
     let reader: IosEpubReaderViewController
     let onCenterTap: () -> Void
+    let onTranslationRequested: (String) -> Void
 
     func makeUIViewController(context: Context) -> IosEpubReaderViewController {
         reader.onCenterTap = onCenterTap
+        reader.onTranslationRequested = onTranslationRequested
         return reader
     }
 
     func updateUIViewController(_ uiViewController: IosEpubReaderViewController, context: Context) {
         uiViewController.onCenterTap = onCenterTap
+        uiViewController.onTranslationRequested = onTranslationRequested
     }
 
     static func dismantleUIViewController(
@@ -280,6 +339,7 @@ private struct EpubNavigatorContainer: UIViewControllerRepresentable {
         coordinator: Void
     ) {
         uiViewController.onCenterTap = {}
+        uiViewController.onTranslationRequested = { _ in }
     }
 }
 

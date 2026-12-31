@@ -69,13 +69,15 @@ Use `displayWord` as the action text after trimming whitespace. Fall back to
 
 1. The user selects a word in the EPUB content.
 2. iOS presents the native edit menu supplied by the reader and UIKit.
-3. The user chooses the system `Look Up` action for a dictionary definition or
-   `Translate` for system translation.
-4. iOS presents its own dictionary or translation UI over the reader.
+3. The user chooses the app-labeled `Dictionary` or `Translate` command.
+4. Dictionary presents the system reference library. On iOS 17.4 and later,
+   Translate presents Apple's in-app translation UI; iOS 15.2 through 17.3
+   retain Readium's system-controlled native Translate action.
 5. The user dismisses that UI and remains at the same reader position.
 
-The implementation must preserve the standard iOS menu items. It should not
-duplicate `Look Up` or `Translate` when UIKit already provides them.
+The implementation does not request Readium's `Look Up` or Share actions. It
+uses Readium's public editing-action extension point and does not install a
+competing edit-menu interaction.
 
 ### Word in the Words overlay
 
@@ -98,8 +100,10 @@ shows a neutral message.
 iOS does not expose a universal public API that programmatically opens any
 translator application with arbitrary text. `UIActivityViewController` can
 offer compatible share extensions, but the presence of Apple Translate or any
-specific third-party translator is not guaranteed. The native selection menu
-is the reliable path to Apple's system `Translate` action inside the reader.
+specific third-party translator is not guaranteed. For selected text, Apple's
+`translationPresentation` is used in-app on iOS 17.4 and later; older supported
+versions retain Readium's native action. Neither path silently opens a browser
+or third-party app.
 
 ## Android User Flow
 
@@ -169,7 +173,10 @@ iOS platform code owns:
 - SwiftUI rendering of the two row actions;
 - `UIReferenceLibraryViewController` presentation;
 - `UIActivityViewController` presentation and copy fallback;
-- preservation of native Readium/UIKit selection-menu behavior.
+- custom selected-text Dictionary and iOS 17.4+ Translate actions through
+  Readium's public editing-action API;
+- Apple's SwiftUI `translationPresentation` for selected text on iOS 17.4 and
+  later, with Readium's native Translate retained on older supported versions.
 
 No Android `Intent`, UIKit controller, Readium object, or other platform type
 may enter `commonMain`. A shared contract change is unnecessary unless later
@@ -215,8 +222,9 @@ product requirements add platform-neutral action state or analytics events.
    `UIActivityViewController`.
 5. Add iOS `Dictionary` and `Translate` bordered/plain buttons to each Words
    row and preserve list state during presentation.
-6. Verify that the Readium iOS selection menu still exposes system `Look Up`
-   and `Translate` without custom menu replacement.
+6. Configure the iOS selection menu with app-labeled Dictionary and Translate
+   actions on iOS 17.4 and later, retaining Readium's native Translate on older
+   supported versions.
 7. Add focused platform tests for action-text resolution and Android intent
    construction where those helpers can be isolated.
 8. Run Android and iOS platform builds, followed by device/simulator smoke
@@ -235,7 +243,11 @@ product requirements add platform-neutral action state or analytics events.
   `ACTION_PROCESS_TEXT`.
 - Android reports a neutral error when no compatible handler exists.
 - iOS Dictionary presents the system reference-library controller.
-- iOS Translate presents the system activity sheet with the word as text.
+- iOS Frequent Words Translate presents the system activity sheet with the word
+  as text.
+- iOS selected-text Translate uses Apple's in-app translation presentation on
+  physical devices running iOS 17.4 and later and never silently launches an
+  external provider.
 - Native reader selection remains available and retains standard system menu
   actions on both platforms.
 - Supported reader-level dictionary and translation actions do not replace the
@@ -267,7 +279,10 @@ iOS:
 
 - build with the simulator `xcodebuild` runbook from
   `docs/domains/ios-swift-product-app.md`;
-- verify native `Look Up` and `Translate` from selected EPUB text;
+- verify Copy, the app-labeled Dictionary action, and the app-labeled Translate
+  action from selected EPUB text on iOS 17.4 or later;
+- verify that simulator Translate explains the physical-device requirement and
+  that a physical device opens Apple's in-app translation presentation;
 - verify system dictionary presentation from a Words row;
 - verify activity-sheet presentation, cancellation, and Words scroll
   preservation.
@@ -276,7 +291,7 @@ Shared:
 
 - no shared verification is required when implementation remains entirely in
   platform UI/runtime code;
-- run `./gradlew :shared:test` if the shared reader contract changes.
+- run `./gradlew :shared:jvmTest` if the shared reader contract changes.
 
 ## References
 

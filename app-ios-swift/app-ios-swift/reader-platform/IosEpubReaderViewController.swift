@@ -13,6 +13,7 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
     private var directionalNavigationAdapter: DirectionalNavigationAdapter?
 
     var onCenterTap: () -> Void = {}
+    var onTranslationRequested: (String) -> Void = { _ in }
     var readingProgress: Double {
         currentReadingProgress
     }
@@ -24,7 +25,8 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
     ) throws {
         self.publication = publication
         let configuration = EPUBNavigatorViewController.Configuration(
-            preferences: EPUBPreferences(scroll: false)
+            preferences: EPUBPreferences(scroll: false),
+            editingActions: Self.makeEditingActions()
         )
         self.navigator = try EPUBNavigatorViewController(
             publication: publication,
@@ -49,6 +51,7 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
     deinit {
         navigator.delegate = nil
         onCenterTap = {}
+        onTranslationRequested = { _ in }
     }
 
     @available(*, unavailable)
@@ -69,6 +72,62 @@ final class IosEpubReaderViewController: UIViewController, EPUBNavigatorDelegate
             navigator.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         navigator.didMove(toParent: self)
+    }
+
+    @objc private func openDictionaryForSelection() {
+        guard
+            presentedViewController == nil,
+            let term = navigator.currentSelection?
+                .locator
+                .text
+                .highlight?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+            !term.isEmpty
+        else {
+            return
+        }
+
+        let controller = UIReferenceLibraryViewController(term: term)
+        navigator.clearSelection()
+        present(controller, animated: true)
+    }
+
+    @objc private func openTranslationForSelection() {
+        guard
+            presentedViewController == nil,
+            let text = navigator.currentSelection?
+                .locator
+                .text
+                .highlight?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+            !text.isEmpty
+        else {
+            return
+        }
+
+        navigator.clearSelection()
+        onTranslationRequested(text)
+    }
+
+    private static func makeEditingActions() -> [EditingAction] {
+        let translationAction: EditingAction
+        if #available(iOS 17.4, *) {
+            translationAction = EditingAction(
+                title: "Translate",
+                action: #selector(IosEpubReaderViewController.openTranslationForSelection)
+            )
+        } else {
+            translationAction = .translate
+        }
+
+        return [
+            .copy,
+            EditingAction(
+                title: "Dictionary",
+                action: #selector(IosEpubReaderViewController.openDictionaryForSelection)
+            ),
+            translationAction,
+        ]
     }
 
     func goForward() async {
