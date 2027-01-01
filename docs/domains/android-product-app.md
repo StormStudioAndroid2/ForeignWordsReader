@@ -403,11 +403,12 @@ vertically offset in the paginated viewport.
 Android owns platform file locations and asset installation. It does not own the
 shared schema or processing semantics attached to those files.
 
-Current Android-owned storage and asset wiring includes:
+`AndroidBookLibraryGateway` and `DefaultAndroidReaderComponent` each call
+`AndroidBookLibraryStoreFactory.create()` to create their own `BookLibraryStore`
+and `AndroidSqliteDriver`. Both drivers use the same `book.db` file.
 
-- book database creation through `AndroidBookLibraryStoreFactory`, which
-  shares one process-wide store backed by the application context across
-  library and reader sessions;
+Android also manages the following storage and assets:
+
 - cover files under `filesDir/book-covers`;
 - debug lemma export files under `filesDir/debug-lemma-index`;
 - reader locator and last-readable-URI values in `readium_reader`

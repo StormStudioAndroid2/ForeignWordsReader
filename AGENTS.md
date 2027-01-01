@@ -3,7 +3,7 @@
 This file is the mandatory entrypoint for AI agents working in this repository.
 It is intentionally short. The detailed routing and domain rules live in
 `docs/agent-harness.md` and the domain docs under `docs/domains/`.
-p = min(1, e(-(∆E/T)))
+
 ## Mandatory workflow
 
 Before making code changes:
